@@ -1,0 +1,7 @@
+# Security contact for entropy.gerivan.me — RFC 9116
+Contact: mailto:ask@gerivan.me
+Contact: https://github.com/gerivanc/entropy-password-web/security/advisories/new
+Expires: 2027-12-04T23:59:59Z
+Preferred-Languages: pt-BR, en
+Canonical: https://entropy.gerivan.me/.well-known/security.txt
+Policy: https://github.com/gerivanc/entropy-password-web/blob/main/SECURITY.md

@@ -1,129 +1,78 @@
-/* ================================================================
- * EntroPy Password Generator - Web Version
- * Service worker: offline support + installability (PWA)
+/*
+ * EntroPy Password Generator — Service Worker (PWA) · gerivan.me brand standard
+ * Copyright © 2025-2026 Gerivan Costa dos Santos · MIT License
+ * GitHub: https://github.com/gerivanc/entropy-password-web
  *
- * Security notes:
- *  - Passwords are generated entirely client-side with crypto.getRandomValues
- *    and never travel over the network, so nothing sensitive is ever cached.
- *  - Only GET requests from this origin and Google Fonts are cached.
- *    Third-party requests (e.g. the view counter badge) are never intercepted.
- * ================================================================ */
-
+ * - Makes the site installable and lets it open offline after the first visit.
+ * - Only same-origin GET requests are handled; the site has no third-party
+ *   requests (fonts and libraries are self-hosted).
+ * - Pages: network first (fresh content), falling back to the cache offline.
+ *   Static assets: cache first.
+ */
 'use strict';
 
-// Bump this value on every deploy so old caches are purged on activate
-const CACHE_VERSION = 'entropy-web-v1';
-
-// Core files needed to open the generator offline
-const APP_SHELL = [
-    '/',
-    '/entropyweb.html',
-    '/site.webmanifest',
-    '/favicon.ico',
-    '/favicon-256x256.png',
-    '/apple-touch-icon-256x247.png',
-    '/web-app-manifest-871x874.png'
+const CACHE_VERSION = 'entropy-brand-1';
+const ASSETS = [
+    "/",
+    "/entropyweb.html",
+    "/index.html",
+    "/assets/brand/brand-prefs.js?v=1",
+    "/assets/brand/brand.css?v=1",
+    "/assets/brand/brand.js?v=1",
+    "/assets/brand/fonts/OFL-AtkinsonHyperlegible.txt",
+    "/assets/brand/fonts/OFL-JetBrainsMono.txt",
+    "/assets/brand/fonts/OFL-Orbitron.txt",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-400-italic.woff2",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-700-italic.woff2",
+    "/assets/brand/fonts/atkinson-hyperlegible-latin-700-normal.woff2",
+    "/assets/brand/fonts/jetbrains-mono-latin-400-normal.woff2",
+    "/assets/brand/fonts/jetbrains-mono-latin-700-normal.woff2",
+    "/assets/brand/fonts/orbitron-latin-500-normal.woff2",
+    "/assets/brand/fonts/orbitron-latin-700-normal.woff2",
+    "/assets/brand/fonts/orbitron-latin-900-normal.woff2",
+    "/assets/brand/icons/apple-touch-icon.png",
+    "/assets/brand/icons/favicon-96x96.png",
+    "/assets/brand/icons/favicon.svg",
+    "/assets/brand/icons/icon-192.png",
+    "/assets/brand/icons/icon-512.png",
+    "/assets/brand/icons/icon-maskable-512.png",
+    "/assets/brand/pwa.js?v=1",
+    "/assets/css/entropyweb.css?v=1",
+    "/assets/css/index.css?v=1",
+    "/assets/js/entropyweb-1.js?v=1",
+    "/assets/js/index-1.js?v=1",
+    "/favicon.svg",
+    "/site.webmanifest"
 ];
 
-// Page served when a navigation fails and the requested URL is not cached
-const OFFLINE_FALLBACK = '/entropyweb.html';
-
-// Cross-origin hosts whose responses may be cached (web fonts only)
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-
-// ---------- Install: pre-cache the app shell ----------
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_VERSION).then((cache) =>
-            // Cache files one by one so a single missing file does not
-            // abort the whole installation (cache.addAll is all-or-nothing)
-            Promise.all(
-                APP_SHELL.map((url) =>
-                    cache.add(new Request(url, { cache: 'reload' }))
-                        .catch((err) => console.warn('[SW] Skipped pre-cache of', url, err))
-                )
-            )
-        ).then(() => self.skipWaiting()) // Activate the new version immediately
-    );
+    event.waitUntil(caches.open(CACHE_VERSION).then((cache) =>
+        Promise.all(ASSETS.map((url) => cache.add(url).catch(() => undefined)))
+    ).then(() => self.skipWaiting()));
 });
 
-// ---------- Activate: remove caches from previous versions ----------
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then((keys) => Promise.all(
-                keys.filter((key) => key !== CACHE_VERSION)
-                    .map((key) => caches.delete(key))
-            ))
-            .then(() => self.clients.claim()) // Take control of open pages right away
-    );
+    event.waitUntil(caches.keys().then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim()));
 });
 
-// ---------- Fetch: routing strategies ----------
 self.addEventListener('fetch', (event) => {
-    const request = event.request;
-
-    // Never touch non-GET requests
-    if (request.method !== 'GET') return;
-
-    const url = new URL(request.url);
-    const sameOrigin = url.origin === self.location.origin;
-    const isFont = FONT_HOSTS.includes(url.hostname);
-
-    // Let the browser handle everything else (e.g. the komarev.com counter)
-    if (!sameOrigin && !isFont) return;
-
-    // HTML pages: network first, so users always get the latest version online
-    if (request.mode === 'navigate') {
-        event.respondWith(networkFirst(request));
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;
+    if (req.mode === 'navigate') {
+        event.respondWith(fetch(req).then((res) => {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+            return res;
+        }).catch(async () => (await caches.match(req)) || (await caches.match('/entropyweb.html')) || caches.match('/')));
         return;
     }
-
-    // Static assets and fonts: serve from cache, refresh in the background
-    event.respondWith(staleWhileRevalidate(event, request));
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE_VERSION).then((c) => c.put(req, copy)); }
+        return res;
+    })));
 });
-
-// Try the network, fall back to the cache, then to the offline page
-async function networkFirst(request) {
-    const cache = await caches.open(CACHE_VERSION);
-    try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-            cache.put(request, response.clone());
-        }
-        return response;
-    } catch (err) {
-        const cached = await cache.match(request, { ignoreSearch: true });
-        return cached ||
-               (await cache.match(OFFLINE_FALLBACK)) ||
-               new Response('Offline / Sem conexão', {
-                   status: 503,
-                   headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-               });
-    }
-}
-
-// Answer from the cache immediately and update the cached copy in the background
-async function staleWhileRevalidate(event, request) {
-    const cache = await caches.open(CACHE_VERSION);
-    const cached = await cache.match(request);
-
-    const networkFetch = fetch(request)
-        .then((response) => {
-            // Opaque responses come from no-cors font requests; they are safe to store
-            if (response && (response.ok || response.type === 'opaque')) {
-                cache.put(request, response.clone());
-            }
-            return response;
-        })
-        .catch(() => undefined);
-
-    if (cached) {
-        // Keep the worker alive until the background refresh finishes
-        event.waitUntil(networkFetch);
-        return cached;
-    }
-
-    const response = await networkFetch;
-    return response || new Response('', { status: 504, statusText: 'Offline' });
-}

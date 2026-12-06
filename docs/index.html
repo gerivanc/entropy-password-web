@@ -1,545 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-	<!-- Favicon -->
-	<link rel="icon" type="image/png" href="https://entropy.gerivan.me/favicon-256x256.png" sizes="256x256">
-	<link rel="icon" type="image/x-icon" href="https://entropy.gerivan.me/favicon.ico">
-	<link rel="shortcut icon" href="https://entropy.gerivan.me/favicon.ico">
-	<!-- Fix: missing "https://" scheme was making this a relative/invalid URL -->
-	<link rel="apple-touch-icon" sizes="256x247" href="https://entropy.gerivan.me/apple-touch-icon-256x247.png">
-
-	<!-- Manifest (removed duplicate absolute-URL <link> that pointed to the same file) -->
-	<link rel="manifest" href="/site.webmanifest">
-
-    <!-- === 🔒 Content Security Policy ===
-         Note: some directives (frame-ancestors, sandbox, report-to/report-uri)
-         are ignored when CSP is delivered via <meta> and only take effect
-         through a real HTTP response header. GitHub Pages cannot set custom
-         headers, so those directives are intentionally left out here.
-         frame-src is set explicitly (rather than left to inherit from
-         default-src 'self') so the demo <iframe> below can still load
-         entropyweb.html when this page is previewed from a different origin
-         (file://, localhost, a github.io preview) than the production
-         entropy.gerivan.me domain. -->
-    <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self';
-                   script-src 'self' 'unsafe-inline';
-                   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-                   font-src 'self' https://fonts.gstatic.com;
-                   img-src 'self' https: data:;
-                   frame-src 'self' https://entropy.gerivan.me;
-                   connect-src 'none';
-                   object-src 'none';
-                   base-uri 'self';">
-    
-    <!-- === Content Security Policy 2th === -->
-    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-    
-    <title>EntroPy Password Generator Web Version</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
-	<style>
-        :root {
-            --primary-color: #00ffff;
-            --secondary-color: #0080ff;
-            --accent-color: #ff0080;
-            --success-color: #00ff80;
-            --warning-color: #ffaa00;
-            --dark-bg: #0a0a14;
-            --darker-bg: #050510;
-            --card-bg: rgba(15, 25, 35, 0.7);
-            --card-border: rgba(0, 255, 255, 0.3);
-            --text-color: #e0f0ff;
-            --text-muted: #a0b0c0;
-            --neon-green: #00BFFF;
-            --neon-green-dark: #1E90FF;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Exo 2', sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 15px;
-            background-color: var(--dark-bg);
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(0, 100, 255, 0.1) 0%, transparent 20%),
-                radial-gradient(circle at 90% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 20%),
-                radial-gradient(circle at 50% 50%, rgba(0, 50, 100, 0.1) 0%, transparent 50%);
-            color: var(--text-color);
-            min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
-        }
-        
-        .container {
-            width: 100%;
-            max-width: 1000px;
-            margin: 0 auto;
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 0 20px rgba(0, 150, 255, 0.2);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(10px);
-            position: relative;
-            z-index: 10;
-        }
-        
-        h1, h2, h3 {
-            color: var(--primary-color);
-            font-family: 'Orbitron', sans-serif;
-            text-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
-        }
-        
-        h1 {
-            text-align: center;
-            font-size: 1.8em;
-            margin-bottom: 15px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        
-        h2 {
-            font-size: 1.5em;
-            margin-top: 25px;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
-            font-weight: 500;
-        }
-        
-        h3 {
-            font-size: 1.3em;
-            margin-top: 20px;
-            margin-bottom: 10px;
-            font-weight: 500;
-        }
-        
-        h4 {
-            font-size: 1.1em;
-            margin-top: 15px;
-            margin-bottom: 8px;
-            color: var(--secondary-color);
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 500;
-        }
-        
-        p {
-            margin: 12px 0;
-            color: var(--text-color);
-            font-size: 0.95em;
-        }
-        
-        a {
-            color: var(--primary-color);
-            text-decoration: none;
-            transition: all 0.3s;
-            position: relative;
-        }
-        
-        a:hover {
-            text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
-        }
-        
-        .badges, .links, .support {
-            text-align: center;
-            margin: 25px 0;
-        }
-        
-        .badges {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-        }
-        
-        .badges a {
-            margin: 0 5px;
-            transition: transform 0.3s;
-            display: inline-block;
-        }
-        
-        .badges img {
-            max-width: 100%;
-            height: auto;
-        }
-        
-        .badges a:hover, .links a:hover {
-            transform: translateY(-2px);
-        }
-        
-        iframe {
-            width: 100%;
-            height: 400px;
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 0 15px rgba(0, 100, 255, 0.2);
-        }
-        
-        .note {
-            background: rgba(0, 100, 255, 0.1);
-            padding: 12px;
-            border-left: 4px solid var(--primary-color);
-            margin: 12px 0;
-            border-radius: 0 6px 6px 0;
-            font-size: 0.9em;
-        }
-        
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-            font-size: 0.85em;
-            overflow-x: auto;
-            display: block;
-        }
-        
-        .table th, .table td {
-            border: 1px solid rgba(0, 255, 255, 0.2);
-            padding: 10px 8px;
-            text-align: left;
-            white-space: nowrap;
-        }
-        
-        .table th {
-            background: rgba(0, 100, 255, 0.2);
-            color: var(--primary-color);
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 500;
-        }
-        
-        .table tr:nth-child(even) {
-            background-color: rgba(0, 50, 100, 0.1);
-        }
-        
-        .table tr:hover {
-            background-color: rgba(0, 150, 255, 0.1);
-        }
-        
-        ul {
-            padding-left: 20px;
-            margin: 12px 0;
-        }
-        
-        li {
-            margin: 6px 0;
-            color: var(--text-muted);
-            font-size: 0.95em;
-        }
-        
-        .security-classification {
-            margin: 20px 0;
-        }
-        
-        .security-classification li {
-            margin: 6px 0;
-            padding-left: 8px;
-        }
-        
-        .center {
-            text-align: center;
-        }
-        
-        pre {
-            background: rgba(10, 20, 30, 0.7);
-            padding: 15px;
-            border-radius: 6px;
-            overflow-x: auto;
-            margin: 15px 0;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-            color: var(--primary-color);
-            font-family: 'Courier New', monospace;
-            font-size: 0.85em;
-        }
-        
-        code {
-            background: rgba(0, 100, 255, 0.2);
-            padding: 2px 5px;
-            border-radius: 3px;
-            color: var(--primary-color);
-            font-family: 'Courier New', monospace;
-            font-size: 0.9em;
-        }
-        
-        /* Special buttons and links */
-        .links, .support {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            align-items: center;
-        }
-        
-        .links a, .support a {
-            display: block;
-            width: 100%;
-            max-width: 250px;
-            margin: 5px 0;
-            padding: 12px 16px;
-            background: rgba(0, 191, 255, 0.1);
-            border: 1px solid var(--neon-green);
-            border-radius: 5px;
-            transition: all 0.3s;
-            color: var(--primary-color);
-            font-weight: 600;
-            text-align: center;
-        }
-        
-        .links a:hover, .support a:hover {
-            background: rgba(0, 191, 255, 0.2);
-            box-shadow: 0 0 12px rgba(0, 191, 255, 0.4);
-            transform: translateY(-2px);
-        }
-        
-        .center a {
-            display: inline-block;
-            padding: 14px 24px;
-            background: linear-gradient(135deg, var(--neon-green), var(--neon-green-dark));
-            color: white;
-            border-radius: 5px;
-            font-weight: 600;
-            margin: 12px 0;
-            box-shadow: 0 4px 10px rgba(0, 191, 255, 0.4);
-            transition: all 0.3s;
-            text-align: center;
-            width: 100%;
-            max-width: 300px;
-        }
-        
-        .center a:hover {
-            box-shadow: 0 6px 14px rgba(0, 191, 255, 0.6);
-            transform: translateY(-2px);
-        }
-
-        /* Copyright footer text */
-        .center p {
-            margin: 2px 0;
-            line-height: 1.2;
-            color: cyan;
-            transition: color 0.3s ease;
-        }
-
-        .center p:hover {
-            color: #00B7EB;
-        }
-
-        /* Lists with icons */
-        ul li::marker {
-            color: var(--primary-color);
-        }
-        
-        .security-classification li::marker {
-            font-size: 1.1em;
-        }
-        
-        /* Highlight effects */
-        strong {
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-        
-        /* Subtle animations */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .container > * {
-            animation: fadeIn 0.6s ease-out;
-        }
-        
-        /* Glow effect for main titles */
-        .glow {
-            text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
-        }
-        
-        /* Mobile improvements */
-        .mobile-optimized {
-            overflow-wrap: break-word;
-            word-wrap: break-word;
-        }
-        
-        .table-container {
-            overflow-x: auto;
-            margin: 20px 0;
-            border-radius: 6px;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-        }
-        
-        /* Glass box for mobile text justification */
-        .intro-text {
-            background: rgba(0, 100, 255, 0.1);
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-            margin: 15px 0;
-            backdrop-filter: blur(5px);
-        }
-        
-        /* Binary rain animation */
-        .binary-rain {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
-        
-        .binary-digit {
-            position: absolute;
-            color: rgba(0, 255, 255, 0.3);
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            user-select: none;
-            animation: floatUp linear infinite;
-        }
-        
-        @keyframes floatUp {
-            0% {
-                transform: translateY(100vh);
-            }
-            100% {
-                transform: translateY(-100px);
-            }
-        }
-        
-        /* Media queries for larger screens */
-        @media (min-width: 768px) {
-            body {
-                padding: 20px;
-            }
-            
-            .container {
-                padding: 30px;
-                border-radius: 15px;
-            }
-            
-            h1 {
-                font-size: 2.8em;
-                margin-bottom: 20px;
-            }
-            
-            h2 {
-                font-size: 2em;
-                margin-top: 30px;
-                margin-bottom: 15px;
-                padding-bottom: 10px;
-            }
-            
-            h3 {
-                font-size: 1.6em;
-                margin-top: 25px;
-                margin-bottom: 12px;
-            }
-            
-            h4 {
-                font-size: 1.3em;
-                margin-top: 20px;
-                margin-bottom: 10px;
-            }
-            
-            p {
-                margin: 15px 0;
-                font-size: 1em;
-            }
-            
-            iframe {
-                height: 600px;
-                margin: 25px 0;
-            }
-            
-            .note {
-                padding: 15px;
-                margin: 15px 0;
-            }
-            
-            .table {
-                font-size: 1em;
-                display: table;
-            }
-            
-            .table th, .table td {
-                padding: 12px;
-            }
-            
-            ul {
-                padding-left: 25px;
-                margin: 15px 0;
-            }
-            
-            li {
-                margin: 8px 0;
-                font-size: 1em;
-            }
-            
-            .security-classification li {
-                margin: 8px 0;
-                padding-left: 10px;
-            }
-            
-            pre {
-                padding: 20px;
-                margin: 20px 0;
-                font-size: 1em;
-            }
-            
-            .links, .support {
-                flex-direction: row;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-            
-            .links a, .support a {
-                width: auto;
-                margin: 0 8px;
-            }
-            
-            .center a {
-                width: auto;
-                padding: 12px 24px;
-            }
-            
-            .badges {
-                gap: 10px;
-            }
-            
-            .badges a {
-                margin: 0 10px;
-            }
-            
-            /* Remove text justification on desktop */
-            .intro-text {
-                text-align: left;
-            }
-        }
-        
-        @media (max-width: 767px) {
-            /* Text justification for mobile */
-            .intro-text {
-                text-align: justify;
-            }
-        }
-        
-        @media (min-width: 1024px) {
-            .container {
-                max-width: 1000px;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP (gerivan.me brand standard, as on dnapass.gerivan.me): external files only, no inline script/style, self-hosted fonts and libraries -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>EntroPy Password Generator Web Version</title>
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://entropy.gerivan.me/">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/icons/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="EntroPy">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/brand/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/brand/brand.css?v=1">
+<link rel="stylesheet" href="/assets/css/index.css?v=1">
+<script src="/assets/brand/brand-prefs.js?v=1"></script>
+<script src="/assets/brand/brand.js?v=1" defer></script>
+<script src="/assets/brand/pwa.js?v=1" defer></script>
 </head>
-<body>   
+<body>
+<a class="gx-skip" href="#gx-main">Skip to content</a>
+<header class="gx-topbar gx-k">
+  <div class="gx-wrap gx-tb-in">
+    <a class="gx-brand" href="/" aria-label="EntroPy — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg><span>ENTRO<em>PY</em></span><small>web</small></a>
+    <nav class="gx-tb-nav" aria-label="Site"><ul><li><a href="/" aria-current="page">Overview</a></li><li><a href="/entropyweb.html">Generator</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Python version ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+    <div class="gx-tb-act">
+      <a class="gx-btn gx-btn-sm gx-tb-gen" href="/entropyweb.html"><span>Generator</span> <b aria-hidden="true">🔐</b></a>
+      <button class="gx-ibtn" id="gxA11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gxA11y" title="Display options"><span aria-hidden="true">Aa</span><span class="gx-sr">Display options</span></button>
+      <button class="gx-ibtn" id="gxInstallBtn" type="button" hidden title="Install app"><span aria-hidden="true">⤓</span><span class="gx-sr">Install app</span></button>
+      <button class="gx-ibtn" id="gxMenuBtn" type="button" aria-expanded="false" aria-controls="gxMnav" title="Menu"><span class="gx-menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="gx-sr">Menu</span></button>
+    </div>
+  </div>
+  <div class="gx-prog" id="gxProg"></div>
+</header>
+<nav class="gx-mnav gx-k" id="gxMnav" aria-label="Menu" hidden><ul><li><a href="/" aria-current="page">Overview</a></li><li><a href="/entropyweb.html">Generator</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Python version ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+<div class="gx-a11y gx-frame gx-k" id="gxA11y" role="dialog" aria-modal="false" aria-labelledby="gxA11yT" hidden>
+  <p class="gx-a11y-t" id="gxA11yT">Display</p>
+  <div class="gx-a11y-row"><span>Text size</span><div class="gx-seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="gx-a11y-row"><span>Animations</span><div class="gx-seg" data-pref="motion"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+  <button type="button" class="gx-btn gx-btn-sm gx-btn-ghost gx-a11y-x" id="gxA11yX">Close</button>
+</div>
+<div class="gx-spacer" aria-hidden="true"></div>
+<span id="gx-main" tabindex="-1"></span>
+   
     <!-- Binary rain effect -->
     <div class="binary-rain" id="binaryRain"></div>
     
@@ -559,9 +70,9 @@
         </div>
 
         <h3>🔧 Interactive Demo</h3>
-        <iframe src="https://entropy.gerivan.me/entropyweb.html" title="EntroPy Password Generator Web Interface"></iframe>
+        <iframe src="/entropyweb.html" title="EntroPy Password Generator Web Interface"></iframe>
         <div class="note">
-            <p style="margin: 0; font-size: 0.9em; color: var(--text-muted);">💡 <strong>Note:</strong> For the full interactive experience, visit | <a href="https://entropy.gerivan.me/entropyweb.html">Interface Web do EntroPy Password Generator</a></p>
+            <p class="index-s1">💡 <strong>Note:</strong> For the full interactive experience, visit | <a href="https://entropy.gerivan.me/entropyweb.html">Interface Web do EntroPy Password Generator</a></p>
         </div>
 
         <h2>✨ Web Version Features</h2>
@@ -769,24 +280,8 @@ entropy-password-web/
         </div>
 
         <!-- Final quote with floating box design -->
-        <div style="
-            background: rgba(0, 191, 255, 0.1);
-            border: 1px solid var(--neon-green);
-            border-radius: 8px;
-            padding: 20px;
-            margin: 25px 0;
-            text-align: center;
-            box-shadow: 0 0 20px rgba(0, 191, 255, 0.3);
-            backdrop-filter: blur(10px);
-        ">
-            <p style="
-                margin: 0;
-                color: var(--primary-color);
-                font-family: 'Orbitron', sans-serif;
-                font-size: 1.2em;
-                font-weight: 500;
-                text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
-            ">"To ensure the security of your accounts, it is necessary to start with a strong password. Have you updated your passwords today?"</p>
+        <div class="index-s2">
+            <p class="index-s3">"To ensure the security of your accounts, it is necessary to start with a strong password. Have you updated your passwords today?"</p>
         </div>
 
         <!-- Copyright footer -->
@@ -796,74 +291,35 @@ entropy-password-web/
         </div>
     </div>
 
-    <script>
-        // Binary rain animation
-        document.addEventListener('DOMContentLoaded', function() {
-            const binaryRain = document.getElementById('binaryRain');
-            const digits = ['0', '1'];
-            const digitCount = 100;
-            
-            for (let i = 0; i < digitCount; i++) {
-                const digit = document.createElement('div');
-                digit.className = 'binary-digit';
-                digit.textContent = digits[Math.floor(Math.random() * digits.length)];
-                
-                // Random position
-                const left = Math.random() * 100;
-                digit.style.left = `${left}%`;
-                
-                // Random animation duration and delay
-                const duration = 10 + Math.random() * 20;
-                const delay = Math.random() * 5;
-                digit.style.animationDuration = `${duration}s`;
-                digit.style.animationDelay = `${delay}s`;
-                
-                // Random font size
-                const fontSize = 10 + Math.random() * 10;
-                digit.style.fontSize = `${fontSize}px`;
-                
-                // Random opacity
-                const opacity = 0.1 + Math.random() * 0.3;
-                digit.style.opacity = opacity;
-                
-                binaryRain.appendChild(digit);
-            }
-        });
-		
-		// 🔒 Sanitization and Safety Functions
-		// Note: not currently called from this landing page (docs/index.html) — the
-		// live generator logic lives in entropyweb.html. Kept here for reuse/reference.
-			function sanitizeHTML(input) {
-				if (typeof input !== 'string') return '';
-				
-				const div = document.createElement('div');
-				div.textContent = input;
-				return div.innerHTML;
-			}
-
-			function validatePasswordLength(length) {
-				const minLength = 15;
-				const maxLength = 128;
-				
-				if (length < minLength || length > maxLength) {
-					throw new Error(`Size must be between ${minLength} and ${maxLength} characters`);
-				}
-				return Math.floor(length);
-			}
-
-			function secureRandom(max) {
-				// Rejection sampling avoids modulo bias: a plain "% max" skews low
-				// values whenever max does not evenly divide 2^32, which is exactly
-				// the kind of non-uniformity a cryptographic RNG should not have.
-				const range = Math.floor(0x100000000 / max) * max;
-				const randomBuffer = new Uint32Array(1);
-				let value;
-				do {
-					window.crypto.getRandomValues(randomBuffer);
-					value = randomBuffer[0];
-				} while (value >= range);
-				return value % max;
-			}
-    </script>
+    <script src="/assets/js/index-1.js?v=1"></script>
+<footer class="gx-foot gx-k">
+  <div class="gx-wrap">
+    <p class="gx-foot-quote">“To ensure the security of your accounts, it is necessary to start with a strong password. Have you updated your passwords today?”</p>
+    <div class="gx-foot-grid">
+      <div class="gx-foot-brand"><a class="gx-brand" href="/" aria-label="EntroPy — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg><span>ENTRO<em>PY</em></span></a><p>Secure, customizable passwords with real-time entropy analysis — the web version of the EntroPy Python generator.</p></div>
+      <nav aria-label="EntroPy"><h2 class="gx-foot-h">EntroPy</h2><ul class="gx-foot-list"><li><a href="/entropyweb.html">🔐 Password generator</a></li><li><a href="/">Project overview</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Python version ↗</a></li></ul></nav>
+      <nav aria-label="Repository"><h2 class="gx-foot-h">Repository</h2><ul class="gx-foot-list"><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/issues" target="_blank" rel="noopener noreferrer">Report an issue ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security policy ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="gx-foot-h">gerivan.me</h2><ul class="gx-foot-list"><li><a href="https://gerivan.me/">🏠 All projects</a></li><li><a href="https://gerivan.me/privacy.html?lang=en">🔒 Privacy Policy</a></li><li><a href="https://gerivan.me/terms.html?lang=en">📄 Terms of Use</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=en">🤝 Code of Conduct</a></li><li><a href="mailto:ask@gerivan.me">✉️ ask@gerivan.me</a></li></ul></nav>
+    </div>
+    <p class="gx-foot-motto">Code with purpose. Build with passion. Share with the world.</p>
+    <p class="gx-foot-copy">© 2025–<span id="gxYear">2026</span> Gerivan Costa dos Santos · EntroPy Password Generator · MIT License</p>
+    <p class="gx-foot-keys"><kbd>A</kbd> display options · <kbd>Home</kbd> top</p>
+  </div>
+  <a class="gx-totop" href="#" aria-label="Back to top">︿</a>
+  <p class="gx-toast" id="gxToast" role="status" aria-live="polite"></p>
+</footer>
+<div class="gx-pwa gx-frame gx-k" id="gxPwa" role="dialog" aria-modal="false" aria-labelledby="gxPwaT" aria-describedby="gxPwaP" hidden>
+  <div class="gx-pwa-top">
+    <svg class="gx-pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg>
+    <div class="gx-pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="true">EN</button><button type="button" data-pl="pt" aria-pressed="false">PT</button></div>
+    <button type="button" class="gx-pwa-x" id="gxPwaX" aria-label="Close">✕</button>
+  </div>
+  <p class="gx-pwa-t" id="gxPwaT">Install EntroPy</p>
+  <p class="gx-pwa-p" id="gxPwaP"></p>
+  <ul class="gx-pwa-perks" id="gxPwaPerks"></ul>
+  <p class="gx-pwa-p" id="gxPwaHow" hidden></p>
+  <div class="gx-pwa-btns"><button type="button" class="gx-btn" id="gxPwaYes">⤓ Install the app</button><button type="button" class="gx-btn gx-btn-ghost" id="gxPwaNo">Not now</button></div>
+</div>
+<script type="application/json" id="gxPwaCfg">{"key": "entropy", "name": "EntroPy", "emoji": "🔐", "perks": {"en": ["⚡ Opens in its own window — fast and distraction-free", "📴 Works offline after the first visit", "🔒 Passwords are generated locally and never leave your device"], "pt": ["⚡ Abre na própria janela — rápido e sem distrações", "📴 Funciona offline depois da primeira visita", "🔒 As senhas são geradas localmente e nunca saem do seu dispositivo"]}}</script>
 </body>
 </html>
