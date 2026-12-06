@@ -14,7 +14,9 @@
 const CACHE_VERSION = 'entropy-brand-1';
 const ASSETS = [
     "/",
+    "/entropyweb-pt.html",
     "/entropyweb.html",
+    "/index-pt.html",
     "/index.html",
     "/assets/brand/brand-prefs.js?v=1",
     "/assets/brand/brand.css?v=1",
@@ -41,7 +43,9 @@ const ASSETS = [
     "/assets/css/entropyweb.css?v=1",
     "/assets/css/index.css?v=1",
     "/assets/js/entropyweb-1.js?v=1",
+    "/assets/js/entropyweb-pt-1.js?v=1",
     "/assets/js/index-1.js?v=1",
+    "/assets/js/index-pt-1.js?v=1",
     "/favicon.svg",
     "/site.webmanifest"
 ];

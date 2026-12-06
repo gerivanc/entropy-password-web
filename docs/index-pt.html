@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP (gerivan.me brand standard, as on dnapass.gerivan.me): external files only, no inline script/style, self-hosted fonts and libraries -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>EntroPy Password Generator — Versão Web</title>
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://entropy.gerivan.me/index-pt.html">
+<link rel="alternate" hreflang="en" href="https://entropy.gerivan.me/">
+<link rel="alternate" hreflang="pt-BR" href="https://entropy.gerivan.me/index-pt.html">
+<link rel="alternate" hreflang="x-default" href="https://entropy.gerivan.me/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/icons/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="EntroPy">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/brand/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/brand/brand.css?v=2">
+<link rel="stylesheet" href="/assets/css/index.css?v=2">
+<script src="/assets/brand/brand-prefs.js?v=2"></script>
+<script src="/assets/brand/brand.js?v=2" defer></script>
+<script src="/assets/brand/pwa.js?v=2" defer></script>
+</head>
+<body>
+<a class="gx-skip" href="#gx-main">Pular para o conteúdo</a>
+<header class="gx-topbar gx-k">
+  <div class="gx-wrap gx-tb-in">
+    <a class="gx-brand" href="/index-pt.html" aria-label="EntroPy — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg><span>ENTRO<em>PY</em></span><small>web</small></a>
+    <nav class="gx-tb-nav" aria-label="Site"><ul><li><a href="/index-pt.html" aria-current="page">Visão geral</a></li><li><a href="/entropyweb-pt.html">Gerador</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Versão Python ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+    <div class="gx-tb-act">
+      <a class="gx-btn gx-btn-sm gx-tb-gen" href="/entropyweb-pt.html"><span>Gerador</span> <b aria-hidden="true">🔐</b></a>
+      <a class="gx-lang" href="index.html" hreflang="en" lang="en" title="English">EN<span aria-hidden="true">/</span><b>PT</b><span class="gx-sr"> — English</span></a>
+      <button class="gx-ibtn" id="gxA11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gxA11y" title="Opções de exibição"><span aria-hidden="true">Aa</span><span class="gx-sr">Opções de exibição</span></button>
+      <button class="gx-ibtn" id="gxInstallBtn" type="button" hidden title="Instalar o aplicativo"><span aria-hidden="true">⤓</span><span class="gx-sr">Instalar o aplicativo</span></button>
+      <button class="gx-ibtn" id="gxMenuBtn" type="button" aria-expanded="false" aria-controls="gxMnav" title="Menu"><span class="gx-menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="gx-sr">Menu</span></button>
+    </div>
+  </div>
+  <div class="gx-prog" id="gxProg"></div>
+</header>
+<nav class="gx-mnav gx-k" id="gxMnav" aria-label="Menu" hidden><ul><li><a href="/index-pt.html" aria-current="page">Visão geral</a></li><li><a href="/entropyweb-pt.html">Gerador</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Versão Python ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+<div class="gx-a11y gx-frame gx-k" id="gxA11y" role="dialog" aria-modal="false" aria-labelledby="gxA11yT" hidden>
+  <p class="gx-a11y-t" id="gxA11yT">Exibição</p>
+  <div class="gx-a11y-row"><span>Tamanho do texto</span><div class="gx-seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="gx-a11y-row"><span>Animações</span><div class="gx-seg" data-pref="motion"><button type="button" data-v="on">Ligadas</button><button type="button" data-v="off">Desligadas</button></div></div>
+  <button type="button" class="gx-btn gx-btn-sm gx-btn-ghost gx-a11y-x" id="gxA11yX">Fechar</button>
+</div>
+<div class="gx-spacer" aria-hidden="true"></div>
+<span id="gx-main" tabindex="-1"></span>
+   
+    <!-- Binary rain effect -->
+    <div class="binary-rain" id="binaryRain"></div>
+    
+    <div class="container">
+        <h1 class="glow">EntroPy Password Generator — Versão Web</h1>
+
+        <div class="intro-text">
+            <p>Este projeto EntroPy Password Generator — Versão Web deriva do projeto original <a href="https://github.com/gerivanc/entropy-password-generator/">EntroPy Password Generator</a>, um gerador de senhas seguro e personalizável desenvolvido em Python, que permite gerar senhas fortes. Ele cria senhas robustas com conjuntos de caracteres configuráveis e calcula a entropia para avaliar a força. O projeto oferece mais de 20 modos de geração segura, de 15 a 128 caracteres, com entropias entre 97,62 bits e 833,00 bits, superando o mínimo de 75 bits recomendado pelo Proton© e as boas práticas de força criptográfica descritas no NIST SP 800-63B e no NIST SP 800-132.</p>
+        </div>
+
+        <h2>🌐 Versão Web Interativa</h2>
+        <p>Use o EntroPy Password Generator direto no navegador! A versão web oferece todas as funcionalidades do script Python em uma interface intuitiva e responsiva.</p>
+
+        <h3>🚀 Acesse a Versão Web</h3>
+        <div class="center">
+            <a href="/entropyweb-pt.html">🌍 Demonstração ao vivo</a>
+        </div>
+
+        <h3>🔧 Demonstração Interativa</h3>
+        <iframe src="/entropyweb-pt.html" title="Interface Web do EntroPy Password Generator"></iframe>
+        <div class="note">
+            <p class="index-s1">💡 <strong>Observação:</strong> Para a experiência interativa completa, acesse | <a href="/entropyweb-pt.html">Interface Web do EntroPy Password Generator</a></p>
+        </div>
+
+        <h2>✨ Recursos da Versão Web</h2>
+        <h3>🎨 Interface em Três Blocos</h3>
+        <h4>🧩 Bloco I (Modos 1-10)</h4>
+        <ul>
+            <li>Comprimento fixo de 24 caracteres</li>
+            <li>Inclui caracteres ambíguos para máxima entropia</li>
+            <li>10 modos predefinidos com diferentes combinações de caracteres</li>
+        </ul>
+        <h4>🌀 Bloco II (Modos 11-20)</h4>
+        <ul>
+            <li>Vários comprimentos (15-128 caracteres)</li>
+            <li>Exclui caracteres ambíguos para melhor legibilidade</li>
+            <li>Modos otimizados para diferentes casos de uso</li>
+        </ul>
+        <h4>🎯 Bloco III (Modo Personalizado)</h4>
+        <ul>
+            <li>Comprimento personalizável (15-128 caracteres)</li>
+            <li>Controle total sobre os tipos de caracteres</li>
+            <li>Opção de incluir/excluir caracteres ambíguos</li>
+        </ul>
+
+        <h3>🔒 Recursos de Segurança</h3>
+        <ul>
+            <li><strong>Cálculo de Entropia em Tempo Real</strong>: veja a força da senha em bits</li>
+            <li><strong>Indicador Visual de Força</strong>: barra colorida mostrando o nível de segurança</li>
+            <li><strong>Geração Criptográfica</strong>: algoritmo seguro baseado no módulo do Python <code>secrets</code></li>
+            <li><strong>Alertas de Segurança</strong>: avisa quando a entropia fica abaixo de 75 bits</li>
+        </ul>
+
+        <h3>📱 Interface Responsiva</h3>
+        <ul>
+            <li><strong>Design Moderno</strong>: interface limpa e profissional</li>
+            <li><strong>Compatível com Celular</strong>: funciona perfeitamente em dispositivos móveis</li>
+            <li><strong>Retorno Visual</strong>: animações e transições suaves</li>
+            <li><strong>Acessibilidade</strong>: design focado na experiência do usuário</li>
+        </ul>
+
+        <h2>🛠️ Como Usar a Versão Web</h2>
+        <ol>
+            <li><strong>Selecione o Bloco</strong>
+                <ul>
+                    <li>Escolha entre <strong>Blocos I/II</strong> (modos predefinidos) ou <strong>Bloco III</strong> (personalizado)</li>
+                </ul>
+            </li>
+            <li><strong>Configure as Opções</strong>
+                <ul>
+                    <li><strong>Bloco III</strong>: ajuste o comprimento e os tipos de caracteres</li>
+                    <li><strong>Blocos I/II</strong>: selecione um dos 20 modos predefinidos</li>
+                </ul>
+            </li>
+            <li><strong>Gere e Copie</strong>
+                <ul>
+                    <li>Clique em "Gerar Senha"</li>
+                    <li>Use o botão "Copiar" para salvar a senha</li>
+                    <li>Confira a entropia e a força da senha</li>
+                </ul>
+            </li>
+            <li><strong>Use com Segurança</strong>
+                <ul>
+                    <li>Cole a senha no seu gerenciador de senhas</li>
+                    <li><strong>Nunca</strong> memorize senhas complexas</li>
+                    <li>Use um gerenciador confiável, como o Bitwarden</li>
+                </ul>
+            </li>
+        </ol>
+
+        <h2>📊 Exemplo de Resultado</h2>
+        <p><strong>Modo:</strong> Bloco III (Personalizado)</p>
+        <p><strong>Comprimento:</strong> 52 caracteres</p>
+        <p><strong>Caractere ambíguo:</strong> não escolhido</p>		
+        <p><strong>Senha Gerada:</strong> <code class="mobile-optimized">Af=KmL9KWV;y(7NgsbBtUh|NiKU\}0Bq5&IQ>FXtFw&?`U`_~E$`</code></p>
+        <p><strong>Entropia:</strong> 338.41 bits</p>
+
+        <h3>Classificação de Segurança:</h3>
+        <ul class="security-classification">
+            <li>🔴 <strong>Fraca</strong>: &lt; 75 bits</li>
+            <li>🟡 <strong>Média</strong>: 75-100 bits</li>
+            <li>🟢 <strong>Forte</strong>: 100-150 bits</li>
+            <li>🔵 <strong>Muito Forte</strong>: 150-200 bits</li>
+            <li>🟣 <strong>Extremamente Forte</strong>: &gt; 200 bits</li>
+        </ul>
+
+        <h2>🗂️ Estrutura do Projeto Web</h2>
+        <pre class="mobile-optimized">
+entropy-password-web/
+├── .github/
+│   └── ISSUE_TEMPLATE
+│       └── config.yml
+│   └── workflows/
+│       └── static.yml
+│
+├── docs/
+│	├── .nojekyll
+│	├── CNAME
+│	├── _config.yml
+│	├── apple-touch-icon-256x247.png
+│	├── entropyweb.html
+│	├── favicon-256x256.png
+│	├── favicon-784x757.png
+│	├── favicon.ico
+│	├── favicon.svg
+│	├── favicon2-944x910.png
+│	├── favicon2.ico
+│	├── index.html
+│	├── site.webmanifest
+│	├── web-app-manifest-871x874.png
+│	└── web-app-manifest-960x410.png
+│
+├── LICENSE
+├── README.md
+└──  SECURITY.md
+        </pre>
+
+        <h3>🔗 Links Importantes</h3>
+        <div class="links">
+            <a href="/entropyweb-pt.html">🎯 Gerador de Senhas</a>
+            <a href="https://proton.me/blog/what-is-password-entropy">📖 O que é entropia?</a>
+            <a href="https://github.com/gerivanc/entropy-password-web">📁 Código-fonte</a>
+            <a href="https://github.com/gerivanc/entropy-password-generator">🐍 Original em Python</a>
+        </div>
+
+        <h2>🎯 Casos de Uso Recomendados</h2>
+        <h3>Para o Dia a Dia:</h3>
+        <ul>
+            <li><code>🧩 Bloco I (todos com caracteres ambíguos, comprimento 24)</code></li>
+            <li><code>Modo 8</code> (152,16 bits) - Sites de alta segurança</li>
+            <li><code>Modo 11</code> (96,14 bits) - Redes sociais</li>
+            <li><code>Modo 15</code> (153,83 bits) - E-mail corporativo</li>
+            <li><code>Modo 17</code> (269,19 bits) - Serviços de armazenamento em nuvem</li>
+        </ul>
+        <h3>Para Segurança Máxima:</h3>
+        <ul>
+            <li><code>🌀 Bloco II (configurações mistas)</code></li>
+            <li><code>Modo 19</code> (480,70 bits) - Senha mestra do gerenciador de senhas</li>
+            <li><code>Modo 20</code> (820,40 bits) - Criptografia e carteiras</li>
+        </ul>
+        <ul>
+            <li><code>🎨 Bloco III (usando configuração personalizada)</code></li>
+            <li><code>--length</code> - Em casos específicos, se você desmarcar a opção de caracteres ambíguos e marcar todas as outras opções, terá uma entropia mínima de 96,14 bits (para 15 caracteres) e máxima de 833,00 bits (para 128 caracteres)</li>
+            <li><code>Chave Criptográfica (128 caracteres, todos os tipos, com ambíguos)</code> (833,00 bits) - Criptografia e carteiras</li>
+        </ul>
+
+        <h2>⚠️ Alertas de Segurança</h2>
+        <ul>
+            <li><strong>⚠️ NÃO memorize senhas geradas por esta ferramenta</strong></li>
+            <li><strong>✅ USE um gerenciador de senhas confiável</strong></li>
+            <li><strong>🔒 A única senha a memorizar é a do seu cofre</strong></li>
+            <li><strong>📱 Ative a autenticação em dois fatores sempre que possível</strong></li>
+        </ul>
+
+        <h2>🆚 Comparação: Web vs Python</h2>
+        <div class="table-container">
+            <table class="table">
+                <tr>
+                    <th>Recurso</th>
+                    <th>Versão Web</th>
+                    <th>Versão Python</th>
+                </tr>
+                <tr>
+                    <td><strong>Interface</strong></td>
+                    <td>🎨 Gráfica e Intuitiva</td>
+                    <td>⌨️ Linha de Comando</td>
+                </tr>
+                <tr>
+                    <td><strong>Acessibilidade</strong></td>
+                    <td>🌐 Navegador</td>
+                    <td>🐍 Python 3.8+</td>
+                </tr>
+                <tr>
+                    <td><strong>Configuração</strong></td>
+                    <td>🖱️ Cliques</td>
+                    <td>🏃‍♂️ Argumentos</td>
+                </tr>
+                <tr>
+                    <td><strong>Resultados</strong></td>
+                    <td>📊 Visual</td>
+                    <td>📝 Texto</td>
+                </tr>
+                <tr>
+                    <td><strong>Portabilidade</strong></td>
+                    <td>📱 Multidispositivo</td>
+                    <td>💻 Local</td>
+                </tr>
+            </table>
+        </div>
+
+        <h2>🔄 Integração com o Projeto Python</h2>
+        <p>A versão web mantém <strong>100% de compatibilidade</strong> com o projeto Python original:</p>
+        <ul>
+            <li><strong>Mesmos algoritmos</strong> de geração</li>
+            <li><strong>Cálculo de entropia</strong> idêntico</li>
+            <li><strong>Compatibilidade total</strong> com os 20 modos predefinidos</li>
+            <li><strong>Mesmos padrões</strong> de segurança Proton© e NIST</li>
+        </ul>
+
+            <h2>📧 Suporte e Contribuições</h2>
+            <p>Encontrou um problema? Tem uma sugestão?</p>
+        <div class="links">			
+			<br>
+            <a href="https://github.com/gerivanc/entropy-password-generator/issues">🐛 Relatar Problema</a>
+            <a href="https://github.com/gerivanc/entropy-password-generator/blob/main/.github/ISSUE_TEMPLATE/bug_report.md">💡 Relatório de Bug</a>
+            <a href="https://github.com/gerivanc/entropy-password-generator/blob/main/CONTRIBUTING.md">🤝 Contribuir</a>
+        </div>
+
+        <!-- Final quote with floating box design -->
+        <div class="index-s2">
+            <p class="index-s3">"Para garantir a segurança das suas contas, é preciso começar com uma senha forte. Você já atualizou suas senhas hoje?"</p>
+        </div>
+
+        <!-- Copyright footer -->
+        <div class="center">          
+            <p><strong>Copyright © 2025-2026 Gerivan Costa dos Santos</strong></p>
+            <p><strong>EntroPy Password Generator — Versão Web © 2025-2026</strong></p>
+        </div>
+    </div>
+
+    <script src="/assets/js/index-pt-1.js?v=2"></script>
+<footer class="gx-foot gx-k">
+  <div class="gx-wrap">
+    <p class="gx-foot-quote">“Para garantir a segurança das suas contas, é preciso começar com uma senha forte. Você já atualizou suas senhas hoje?”</p>
+    <div class="gx-foot-grid">
+      <div class="gx-foot-brand"><a class="gx-brand" href="/index-pt.html" aria-label="EntroPy — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg><span>ENTRO<em>PY</em></span></a><p>Senhas seguras e personalizáveis com análise de entropia em tempo real — a versão web do gerador EntroPy em Python.</p></div>
+      <nav aria-label="EntroPy"><h2 class="gx-foot-h">EntroPy</h2><ul class="gx-foot-list"><li><a href="/entropyweb-pt.html">🔐 Gerador de senhas</a></li><li><a href="/index-pt.html">Visão geral do projeto</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Versão Python ↗</a></li></ul></nav>
+      <nav aria-label="Repositório"><h2 class="gx-foot-h">Repositório</h2><ul class="gx-foot-list"><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/issues" target="_blank" rel="noopener noreferrer">Relatar um problema ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Política de segurança ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licença MIT ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="gx-foot-h">gerivan.me</h2><ul class="gx-foot-list"><li><a href="https://gerivan.me/index-pt.html">🏠 Todos os projetos</a></li><li><a href="https://gerivan.me/privacy.html?lang=pt">🔒 Política de Privacidade</a></li><li><a href="https://gerivan.me/terms.html?lang=pt">📄 Termos de Uso</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=pt">🤝 Código de Conduta</a></li><li><a href="mailto:ask@gerivan.me">✉️ ask@gerivan.me</a></li></ul></nav>
+    </div>
+    <p class="gx-foot-lang"><a href="index.html" hreflang="en" lang="en">🇺🇸 English version</a> · <span aria-current="page">🇧🇷 Português — você está aqui</span></p>
+    <p class="gx-foot-motto">Programe com propósito. Construa com paixão. Compartilhe com o mundo.</p>
+    <p class="gx-foot-copy">© 2025–<span id="gxYear">2026</span> Gerivan Costa dos Santos · EntroPy Password Generator · Licença MIT</p>
+    <p class="gx-foot-keys"><kbd>L</kbd> idioma · <kbd>A</kbd> opções de exibição · <kbd>Home</kbd> topo</p>
+  </div>
+  <a class="gx-totop" href="#" aria-label="Voltar ao topo">︿</a>
+  <p class="gx-toast" id="gxToast" role="status" aria-live="polite"></p>
+</footer>
+<div class="gx-pwa gx-frame gx-k" id="gxPwa" role="dialog" aria-modal="false" aria-labelledby="gxPwaT" aria-describedby="gxPwaP" hidden>
+  <div class="gx-pwa-top">
+    <svg class="gx-pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg>
+    <div class="gx-pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="false">EN</button><button type="button" data-pl="pt" aria-pressed="true">PT</button></div>
+    <button type="button" class="gx-pwa-x" id="gxPwaX" aria-label="Fechar">✕</button>
+  </div>
+  <p class="gx-pwa-t" id="gxPwaT">Instalar o EntroPy</p>
+  <p class="gx-pwa-p" id="gxPwaP"></p>
+  <ul class="gx-pwa-perks" id="gxPwaPerks"></ul>
+  <p class="gx-pwa-p" id="gxPwaHow" hidden></p>
+  <div class="gx-pwa-btns"><button type="button" class="gx-btn" id="gxPwaYes">⤓ Instalar o aplicativo</button><button type="button" class="gx-btn gx-btn-ghost" id="gxPwaNo">Agora não</button></div>
+</div>
+<script type="application/json" id="gxPwaCfg">{"key": "entropy", "name": "EntroPy", "emoji": "🔐", "perks": {"en": ["⚡ Opens in its own window — fast and distraction-free", "📴 Works offline after the first visit", "🔒 Passwords are generated locally and never leave your device"], "pt": ["⚡ Abre na própria janela — rápido e sem distrações", "📴 Funciona offline depois da primeira visita", "🔒 As senhas são geradas localmente e nunca saem do seu dispositivo"]}}</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP (gerivan.me brand standard, as on dnapass.gerivan.me): external files only, no inline script/style, self-hosted fonts and libraries -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://komarev.com; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>EntroPy Password Generator - Gerador de Senhas Seguras</title>
+<meta name="application-name" content="EntroPy Web">
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://entropy.gerivan.me/entropyweb-pt.html">
+<link rel="alternate" hreflang="en" href="https://entropy.gerivan.me/entropyweb.html">
+<link rel="alternate" hreflang="pt-BR" href="https://entropy.gerivan.me/entropyweb-pt.html">
+<link rel="alternate" hreflang="x-default" href="https://entropy.gerivan.me/entropyweb.html">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/icons/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="EntroPy">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/brand/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/brand/brand.css?v=2">
+<link rel="stylesheet" href="/assets/css/entropyweb.css?v=2">
+<script src="/assets/brand/brand-prefs.js?v=2"></script>
+<script src="/assets/brand/brand.js?v=2" defer></script>
+<script src="/assets/brand/pwa.js?v=2" defer></script>
+</head>
+<body data-pwa-auto>
+<a class="gx-skip" href="#gx-main">Pular para o conteúdo</a>
+<header class="gx-topbar gx-k">
+  <div class="gx-wrap gx-tb-in">
+    <a class="gx-brand" href="/index-pt.html" aria-label="EntroPy — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg><span>ENTRO<em>PY</em></span><small>web</small></a>
+    <nav class="gx-tb-nav" aria-label="Site"><ul><li><a href="/index-pt.html">Visão geral</a></li><li><a href="/entropyweb-pt.html" aria-current="page">Gerador</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Versão Python ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+    <div class="gx-tb-act">
+      <a class="gx-btn gx-btn-sm gx-tb-gen" href="/entropyweb-pt.html"><span>Gerador</span> <b aria-hidden="true">🔐</b></a>
+      <a class="gx-lang" href="entropyweb.html" hreflang="en" lang="en" title="English">EN<span aria-hidden="true">/</span><b>PT</b><span class="gx-sr"> — English</span></a>
+      <button class="gx-ibtn" id="gxA11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gxA11y" title="Opções de exibição"><span aria-hidden="true">Aa</span><span class="gx-sr">Opções de exibição</span></button>
+      <button class="gx-ibtn" id="gxInstallBtn" type="button" hidden title="Instalar o aplicativo"><span aria-hidden="true">⤓</span><span class="gx-sr">Instalar o aplicativo</span></button>
+      <button class="gx-ibtn" id="gxMenuBtn" type="button" aria-expanded="false" aria-controls="gxMnav" title="Menu"><span class="gx-menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="gx-sr">Menu</span></button>
+    </div>
+  </div>
+  <div class="gx-prog" id="gxProg"></div>
+</header>
+<nav class="gx-mnav gx-k" id="gxMnav" aria-label="Menu" hidden><ul><li><a href="/index-pt.html">Visão geral</a></li><li><a href="/entropyweb-pt.html" aria-current="page">Gerador</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Versão Python ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+<div class="gx-a11y gx-frame gx-k" id="gxA11y" role="dialog" aria-modal="false" aria-labelledby="gxA11yT" hidden>
+  <p class="gx-a11y-t" id="gxA11yT">Exibição</p>
+  <div class="gx-a11y-row"><span>Tamanho do texto</span><div class="gx-seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="gx-a11y-row"><span>Animações</span><div class="gx-seg" data-pref="motion"><button type="button" data-v="on">Ligadas</button><button type="button" data-v="off">Desligadas</button></div></div>
+  <button type="button" class="gx-btn gx-btn-sm gx-btn-ghost gx-a11y-x" id="gxA11yX">Fechar</button>
+</div>
+<div class="gx-spacer" aria-hidden="true"></div>
+<span id="gx-main" tabindex="-1"></span>
+    <div class="container">
+        <header>
+            <div class="theme-toggle" id="theme-toggle">
+                <div class="toggle-slider"></div>
+            </div>
+            <h1 class="glow">EntroPy Password Generator</h1>
+            <p class="description">Um gerador de senhas seguro e personalizável escrito em Python</p>
+            <div class="badges">
+                <div class="badge">Licença: MIT</div>
+                <div class="badge">Feito com Python</div>
+                <div class="badge">Conforme em Entropia</div>
+                <div class="badge">Mantido: Sim 2025</div>
+                <div class="badge">
+                    <img src="https://komarev.com/ghpvc/?username=gerivanc&repo=entropy-password-generator&style=flat-square&color=blue&label=Generator+Views" alt="Visualizações do Gerador">
+                </div>
+            </div>
+        </header>
+        
+        <div class="content">
+            <div class="disclaimer">
+                <strong>⚠️ Atenção:</strong> Não tente memorizar as senhas geradas por esta ferramenta. Em vez disso, use um gerenciador de senhas confiável, como o Bitwarden. A única senha que você deve memorizar é a senha mestra do cofre do seu gerenciador.
+            </div>
+            
+            <div class="section">
+                <h2>🔧 Gerador de Senhas</h2>
+                <div class="generator">
+                    <div id="error-message" class="error-message"></div>
+                    
+                    <div class="mode-blocks">
+                        <div class="mode-block active pulse" data-block="custom">
+                            <div class="block-title">
+                                🎨 Bloco III
+                                <span class="block-indicator block-iii">Personalizado</span>
+                            </div>
+                            <div class="block-desc">Comprimento personalizável (15-128 caracteres) com todos os tipos de caracteres</div>
+                        </div>
+                        <div class="mode-block" data-block="predefined">
+                            <div class="block-title">
+                                🧩 Blocos I e II
+                                <span class="block-indicator block-i">I</span>
+                                <span class="block-indicator block-ii">II</span>
+                            </div>
+                            <div class="block-desc">Modos predefinidos 1-20 com configurações específicas</div>
+                        </div>
+                    </div>
+                    
+                    <div id="custom-mode" class="mode-content">
+                        <div class="current-mode custom">
+                            <strong>Modo Personalizado (Bloco III):</strong> Configure o comprimento e os tipos de caracteres conforme sua necessidade
+                        </div>
+                        
+                        <div class="options-grid">
+                            <div class="option-group">
+                                <label for="length">Comprimento da Senha (15-128):</label>
+                                <div class="length-control">
+                                    <div class="slider-container">
+                                        <input type="range" id="length" min="15" max="128" value="72">
+                                        <div class="slider-value" id="slider-value">72</div>
+                                        <div class="slider-progress" id="slider-progress"></div>
+                                    </div>
+                                    <span class="length-value" id="length-value">72</span>
+                                </div>
+                                <div class="slider-labels">
+                                    <span>15</span>
+                                    <span>128</span>
+                                </div>
+                            </div>
+                            
+                            <div class="option-group">
+                                <label>Tipos de Caracteres:</label>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="uppercase" checked>
+                                    <label for="uppercase">Letras Maiúsculas (A-Z)</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="lowercase" checked>
+                                    <label for="lowercase">Letras Minúsculas (a-z)</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="numbers" checked>
+                                    <label for="numbers">Números (0-9)</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="symbols" checked>
+                                    <label for="symbols">Caracteres Especiais (!@#$%...)</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="avoid-ambiguous" checked>
+                                    <label for="avoid-ambiguous">Evitar caracteres ambíguos (I, l, O, 0, 1, |, `)</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="buttons">
+                            <button class="custom-btn" id="generate-custom">Gerar Senha Personalizada</button>
+                        </div>
+                    </div>
+                    
+                    <div id="predefined-mode" class="mode-content entropyweb-s1">
+                        <div class="current-mode">
+                            <strong>Modos Predefinidos (Blocos I e II):</strong> Selecione um dos 20 modos otimizados para diferentes casos de uso
+                        </div>
+                        
+                        <div class="mode-selector">
+                            <label for="mode-select">Selecione um modo predefinido:</label>
+                            <select id="mode-select">
+                                <optgroup label="Block I - With ambiguous characters (24 characters)">
+                                    <option value="1">Modo 1: Minúsculas + Especiais</option>
+                                    <option value="2">Modo 2: Maiúsculas + Especiais</option>
+                                    <option value="3">Modo 3: Maiúsculas + Minúsculas</option>
+                                    <option value="4">Modo 4: Maiúsculas + Dígitos</option>
+                                    <option value="5">Modo 5: Minúsculas + Dígitos</option>
+                                    <option value="6">Modo 6: Dígitos + Especiais</option>
+                                    <option value="7">Modo 7: Maiúsculas + Minúsculas + Dígitos</option>
+                                    <option value="8">Modo 8: Maiúsculas + Minúsculas + Especiais</option>
+                                    <option value="9">Modo 9: Maiúsculas + Dígitos + Especiais</option>
+                                    <option value="10">Modo 10: Minúsculas + Dígitos + Especiais</option>
+                                </optgroup>
+                                <optgroup label="Block II - Mixed configurations">
+                                    <option value="11">Modo 11: Todos os tipos, sem ambíguos (15 caracteres)</option>
+                                    <option value="12">Modo 12: Todos os tipos, com ambíguos (18 caracteres)</option>
+                                    <option value="13">Modo 13: Minúsculas + Dígitos, sem ambíguos (20 caracteres)</option>
+                                    <option value="14">Modo 14: Maiúsculas + Dígitos, sem ambíguos (20 caracteres)</option>
+                                    <option value="15">Modo 15: Todos os tipos, sem ambíguos (24 caracteres)</option>
+                                    <option value="16">Modo 16: Todos os tipos, sem ambíguos (32 caracteres)</option>
+                                    <option value="17">Modo 17: Todos os tipos, sem ambíguos (42 caracteres)</option>
+                                    <option value="18">Modo 18: Todos os tipos, sem ambíguos (60 caracteres)</option>
+                                    <option value="19">Modo 19: Todos os tipos, sem ambíguos (75 caracteres)</option>
+                                    <option value="20">Modo 20: Todos os tipos, sem ambíguos (128 caracteres)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        
+                        <div class="buttons">
+                            <button class="mode-btn" id="generate-mode">Gerar com o Modo Selecionado</button>
+                        </div>
+                    </div>
+                    
+                    <div class="result">
+                        <div class="password-display" id="password-display">
+                            <div class="password-content" id="password-content">
+                                Sua senha aparecerá aqui
+                            </div>
+                            <button class="copy-btn" id="copy-btn">Copiar</button>
+                        </div>
+                        
+                        <div class="password-info">
+                            <div id="password-length">Comprimento: -</div>
+                            <div id="password-entropy">Entropia: - bits</div>
+                            <div id="password-strength">Força: -</div>
+                            <div id="password-mode">Modo: -</div>
+                        </div>
+                        
+                        <div class="strength-meter">
+                            <div class="strength-bar" id="strength-bar"></div>
+                        </div>
+                        
+                        <div class="warning entropyweb-s2" id="warning">
+                            <strong>Atenção:</strong> A entropia da senha está abaixo do padrão recomendado de 75 bits (Proton©). Para melhorar a segurança, aumente o comprimento da senha e inclua mais tipos de caracteres.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>📊 Blocos de Modos de Senha</h2>
+                
+                <div class="mode-blocks-info">
+                    <div class="mode-block-info">
+                        <div class="block-title">
+                            <span class="block-indicator block-i">Bloco I</span>
+                            Modos 1-10
+                        </div>
+                        <div class="block-desc">
+                            <strong>Com caracteres ambíguos, comprimento fixo de 24 caracteres</strong><br>
+                            Ideal para senhas de uso geral, em que uma pequena perda de legibilidade é aceitável em troca de mais entropia.
+                        </div>
+                    </div>
+                    
+                    <div class="mode-block-info">
+                        <div class="block-title">
+                            <span class="block-indicator block-ii">Bloco II</span>
+                            Modos 11-20
+                        </div>
+                        <div class="block-desc">
+                            <strong>Configurações mistas, vários comprimentos (15-128 caracteres)</strong><br>
+                            Para aplicações sensíveis, excluindo caracteres ambíguos para melhor legibilidade.
+                        </div>
+                    </div>
+                    
+                    <div class="mode-block-info">
+                        <div class="block-title">
+                            <span class="block-indicator block-iii">Bloco III</span>
+                            Modo Personalizado
+                        </div>
+                        <div class="block-desc">
+                            <strong>Comprimento personalizável (15-128 caracteres)</strong><br>
+                            Controle total sobre todas as configurações. Use quando os modos predefinidos não atenderem às suas necessidades.
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="entropyweb-s3">Tabela de Modos Predefinidos</h3>
+                <table class="modes-table">
+                    <thead>
+                        <tr>
+                            <th>Modo</th>
+                            <th>Bloco</th>
+                            <th>Comprimento</th>
+                            <th>Conjunto de Caracteres</th>
+                            <th>Entropia (bits)</th>
+                            <th>Nível de Segurança</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>11</td>
+                            <td><span class="block-indicator block-ii">II</span></td>
+                            <td>15</td>
+                            <td>Todos (sem ambíguos)</td>
+                            <td>95.10</td>
+                            <td>Forte</td>
+                        </tr>
+                        <tr>
+                            <td>13, 14</td>
+                            <td><span class="block-indicator block-ii">II</span></td>
+                            <td>20</td>
+                            <td>Minúsculas/Maiúsculas + Dígitos</td>
+                            <td>99.08</td>
+                            <td>Forte</td>
+                        </tr>
+                        <tr>
+                            <td>1-10</td>
+                            <td><span class="block-indicator block-i">I</span></td>
+                            <td>24</td>
+                            <td>Varia por modo</td>
+                            <td>124-151</td>
+                            <td>Muito Forte</td>
+                        </tr>
+                        <tr>
+                            <td>15-20</td>
+                            <td><span class="block-indicator block-ii">II</span></td>
+                            <td>24-128</td>
+                            <td>Todos (sem ambíguos)</td>
+                            <td>152-811</td>
+                            <td>Extremamente Forte</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Personalizado</strong></td>
+                            <td><span class="block-indicator block-iii">III</span></td>
+                            <td>15-128</td>
+                            <td>Configurável</td>
+                            <td>97-833</td>
+                            <td>Variável</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="section">
+                <h2>💻 Código Python</h2>
+                <div class="python-code">
+                    <h3>Implementação do EntroPy Password Generator - Bloco III (Personalizado)</h3>
+                    <div class="code-block">
+                        <pre><code># Example usage of Block III - Custom Mode
+# Command: python3 entropy_password_generator.py --block 3 --length 72 --uppercase --lowercase --numbers --symbols --avoid-ambiguous
+
+import secrets
+import string
+import argparse
+import math
+
+def generate_custom_password(length, uppercase=True, lowercase=True, numbers=True, symbols=True, avoid_ambiguous=True):
+    # Define character sets
+    uppercase_chars = string.ascii_uppercase
+    lowercase_chars = string.ascii_lowercase
+    number_chars = string.digits
+    symbol_chars = string.punctuation
+    
+    # Remove ambiguous characters if requested
+    if avoid_ambiguous:
+        ambiguous_chars = "Il1O0|`"
+        uppercase_chars = ''.join(c for c in uppercase_chars if c not in ambiguous_chars)
+        lowercase_chars = ''.join(c for c in lowercase_chars if c not in ambiguous_chars)
+        number_chars = ''.join(c for c in number_chars if c not in ambiguous_chars)
+        symbol_chars = ''.join(c for c in symbol_chars if c not in ambiguous_chars)
+    
+    # Build the character pool based on selected options
+    char_pool = ""
+    if uppercase:
+        char_pool += uppercase_chars
+    if lowercase:
+        char_pool += lowercase_chars
+    if numbers:
+        char_pool += number_chars
+    if symbols:
+        char_pool += symbol_chars
+    
+    # Ensure at least one character type is selected
+    if not char_pool:
+        raise ValueError("At least one character type must be selected")
+    
+    # Generate the password
+    password = ''.join(secrets.choice(char_pool) for _ in range(length))
+    
+    # Calculate entropy
+    entropy = math.log2(len(char_pool)) * length
+    
+    return password, entropy
+
+# Example usage
+password, entropy = generate_custom_password(
+    length=72,
+    uppercase=True,
+    lowercase=True,
+    numbers=True,
+    symbols=True,
+    avoid_ambiguous=True
+)
+
+print(f"Generated Password: {password}")
+print(f"Password Length: {len(password)}")
+print(f"Entropy: {entropy:.2f} bits")</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+    </div> <!-- Closing the main container -->
+
+    <script src="/assets/js/entropyweb-pt-1.js?v=2"></script>
+<footer class="gx-foot gx-k">
+  <div class="gx-wrap">
+    <p class="gx-foot-quote">“Para garantir a segurança das suas contas, é preciso começar com uma senha forte. Você já atualizou suas senhas hoje?”</p>
+    <div class="gx-foot-grid">
+      <div class="gx-foot-brand"><a class="gx-brand" href="/index-pt.html" aria-label="EntroPy — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg><span>ENTRO<em>PY</em></span></a><p>Senhas seguras e personalizáveis com análise de entropia em tempo real — a versão web do gerador EntroPy em Python.</p></div>
+      <nav aria-label="EntroPy"><h2 class="gx-foot-h">EntroPy</h2><ul class="gx-foot-list"><li><a href="/entropyweb-pt.html">🔐 Gerador de senhas</a></li><li><a href="/index-pt.html">Visão geral do projeto</a></li><li><a href="https://github.com/gerivanc/entropy-password-generator" target="_blank" rel="noopener noreferrer">Versão Python ↗</a></li></ul></nav>
+      <nav aria-label="Repositório"><h2 class="gx-foot-h">Repositório</h2><ul class="gx-foot-list"><li><a href="https://github.com/gerivanc/entropy-password-web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/issues" target="_blank" rel="noopener noreferrer">Relatar um problema ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Política de segurança ↗</a></li><li><a href="https://github.com/gerivanc/entropy-password-web/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licença MIT ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="gx-foot-h">gerivan.me</h2><ul class="gx-foot-list"><li><a href="https://gerivan.me/index-pt.html">🏠 Todos os projetos</a></li><li><a href="https://gerivan.me/privacy.html?lang=pt">🔒 Política de Privacidade</a></li><li><a href="https://gerivan.me/terms.html?lang=pt">📄 Termos de Uso</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=pt">🤝 Código de Conduta</a></li><li><a href="mailto:ask@gerivan.me">✉️ ask@gerivan.me</a></li></ul></nav>
+    </div>
+    <p class="gx-foot-lang"><a href="entropyweb.html" hreflang="en" lang="en">🇺🇸 English version</a> · <span aria-current="page">🇧🇷 Português — você está aqui</span></p>
+    <p class="gx-foot-motto">Programe com propósito. Construa com paixão. Compartilhe com o mundo.</p>
+    <p class="gx-foot-copy">© 2025–<span id="gxYear">2026</span> Gerivan Costa dos Santos · EntroPy Password Generator · Licença MIT</p>
+    <p class="gx-foot-keys"><kbd>L</kbd> idioma · <kbd>A</kbd> opções de exibição · <kbd>Home</kbd> topo</p>
+  </div>
+  <a class="gx-totop" href="#" aria-label="Voltar ao topo">︿</a>
+  <p class="gx-toast" id="gxToast" role="status" aria-live="polite"></p>
+</footer>
+<div class="gx-pwa gx-frame gx-k" id="gxPwa" role="dialog" aria-modal="false" aria-labelledby="gxPwaT" aria-describedby="gxPwaP" hidden>
+  <div class="gx-pwa-top">
+    <svg class="gx-pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M376 214V298"/><path class="b-h" d="M336 132H190V380H336M190 256H310"/></svg>
+    <div class="gx-pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="false">EN</button><button type="button" data-pl="pt" aria-pressed="true">PT</button></div>
+    <button type="button" class="gx-pwa-x" id="gxPwaX" aria-label="Fechar">✕</button>
+  </div>
+  <p class="gx-pwa-t" id="gxPwaT">Instalar o EntroPy</p>
+  <p class="gx-pwa-p" id="gxPwaP"></p>
+  <ul class="gx-pwa-perks" id="gxPwaPerks"></ul>
+  <p class="gx-pwa-p" id="gxPwaHow" hidden></p>
+  <div class="gx-pwa-btns"><button type="button" class="gx-btn" id="gxPwaYes">⤓ Instalar o aplicativo</button><button type="button" class="gx-btn gx-btn-ghost" id="gxPwaNo">Agora não</button></div>
+</div>
+<script type="application/json" id="gxPwaCfg">{"key": "entropy", "name": "EntroPy", "emoji": "🔐", "perks": {"en": ["⚡ Opens in its own window — fast and distraction-free", "📴 Works offline after the first visit", "🔒 Passwords are generated locally and never leave your device"], "pt": ["⚡ Abre na própria janela — rápido e sem distrações", "📴 Funciona offline depois da primeira visita", "🔒 As senhas são geradas localmente e nunca saem do seu dispositivo"]}}</script>
+</body>
+</html>
