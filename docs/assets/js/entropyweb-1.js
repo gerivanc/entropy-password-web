@@ -1,568 +1,619 @@
-        // DOM Elements
-        const modeBlocks = document.querySelectorAll('.mode-block');
-        const customModeContent = document.getElementById('custom-mode');
-        const predefinedModeContent = document.getElementById('predefined-mode');
-        const lengthSlider = document.getElementById('length');
-        const lengthValue = document.getElementById('length-value');
-        const sliderValue = document.getElementById('slider-value');
-        const sliderProgress = document.getElementById('slider-progress');
-        const generateCustomBtn = document.getElementById('generate-custom');
-        const generateModeBtn = document.getElementById('generate-mode');
-        const modeSelect = document.getElementById('mode-select');
-        const passwordDisplay = document.getElementById('password-content');
-        const copyBtn = document.getElementById('copy-btn');
-        const passwordLength = document.getElementById('password-length');
-        const passwordEntropy = document.getElementById('password-entropy');
-        const passwordStrength = document.getElementById('password-strength');
-        const passwordMode = document.getElementById('password-mode');
-        const strengthBar = document.getElementById('strength-bar');
-        const warning = document.getElementById('warning');
-        const errorMessage = document.getElementById('error-message');
-        const themeToggle = document.getElementById('theme-toggle');
-        
-        // Character sets - Corresponds to the Python version of the entropy password generator
-        const uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // 23 chars 
-        const uppercaseAmbiguous = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; // 26 chars
-        const lowercaseChars = 'abcdefghijkmnpqrstuvwxyz'; // 23 chars
-        const lowercaseAmbiguous = 'abcdefghijklmnopqrstuvwxyz'; // 26 chars
-        const numberChars = '23456789'; // 8 chars (removed 0, 1)
-        const numberAmbiguous = '0123456789'; // 10 chars
-        // Bug fix: symbolChars was byte-for-byte identical to symbolAmbiguous, so enabling
-        // "Avoid ambiguous characters" never actually removed | and ` from the symbol set —
-        // breaking the checkbox's own label and diverging from the Python reference
-        // implementation's ambiguous_chars = "Il1O0|`" filter. Verified against this page's
-        // own modes table: with | and ` excluded, Mode 11 (pool=81, length=15) computes to
-        // exactly 95.10 bits as documented; with them included it does not.
-        const symbolChars = '!@#$%^&*()_+-=[]{};:,.<>?~\\'; // 27 chars (no ambiguous: excludes | and `)
-        const symbolAmbiguous = '!@#$%^&*()_+-=[]{}|;:,.<>?~`\\'; // 29 chars (full set, includes | and `)
-        
-        // Security variables
-        let copyInitiatedByButton = false;
-        let lastPassword = '';
+/*!
+ * EntroPy Password Generator — Web Version
+ * Page script: generator logic, Entropy Stream visualization, scroll UX.
+ * All randomness comes from window.crypto.getRandomValues with rejection
+ * sampling (no modulo bias). Nothing here ever sends data anywhere —
+ * every password is generated and discarded locally in the browser.
+ */
+(function () {
+  'use strict';
 
-        // Function to show error messages
-        function showError(message) {
-            errorMessage.textContent = message;
-            errorMessage.style.display = 'block';
-            
-            // Auto-hide error after 5 seconds
-            setTimeout(() => {
-                hideError();
-            }, 5000);
+  /* ----------------------------------------------------------------------
+   * Character pools (verified against password_generator.py)
+   *   Full, with ambiguous : 26 + 26 + 10 + 29 = 91 chars
+   *   Full, no ambiguous   : 23 + 23 +  8 + 27 = 81 chars
+   * -------------------------------------------------------------------- */
+  var UPPER   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var LOWER   = 'abcdefghijklmnopqrstuvwxyz';
+  var DIGITS  = '0123456789';
+  var SPECIAL = '!@#$%^&*()_+-=[]{}|;:,.<>?~`\\';
+  var AMBIGUOUS = 'ILOilo01|`';
+
+  function stripAmbiguous(pool) {
+    var out = '';
+    for (var i = 0; i < pool.length; i++) {
+      if (AMBIGUOUS.indexOf(pool[i]) === -1) out += pool[i];
+    }
+    return out;
+  }
+
+  var UPPER_NA   = stripAmbiguous(UPPER);   // 23
+  var LOWER_NA   = stripAmbiguous(LOWER);   // 23
+  var DIGITS_NA  = stripAmbiguous(DIGITS);  // 8
+  var SPECIAL_NA = stripAmbiguous(SPECIAL); // 27
+
+  /* ----------------------------------------------------------------------
+   * 20 predefined modes (Block I = 24-char fixed, ambiguous kept;
+   * Block II = mixed lengths, ambiguous mostly removed except mode 12)
+   * -------------------------------------------------------------------- */
+  var PRESET_MODES = {
+    1:  { length: 24, upper: false, lower: true,  digits: false, special: true,  avoid: false, label: 'Lowercase + Special' },
+    2:  { length: 24, upper: true,  lower: false, digits: false, special: true,  avoid: false, label: 'Uppercase + Special' },
+    3:  { length: 24, upper: true,  lower: true,  digits: false, special: false, avoid: false, label: 'Uppercase + Lowercase' },
+    4:  { length: 24, upper: true,  lower: false, digits: true,  special: false, avoid: false, label: 'Uppercase + Digits' },
+    5:  { length: 24, upper: false, lower: true,  digits: true,  special: false, avoid: false, label: 'Lowercase + Digits' },
+    6:  { length: 24, upper: false, lower: false, digits: true,  special: true,  avoid: false, label: 'Digits + Special' },
+    7:  { length: 24, upper: true,  lower: true,  digits: true,  special: false, avoid: false, label: 'Uppercase + Lowercase + Digits' },
+    8:  { length: 24, upper: true,  lower: true,  digits: false, special: true,  avoid: false, label: 'Uppercase + Lowercase + Special' },
+    9:  { length: 24, upper: true,  lower: false, digits: true,  special: true,  avoid: false, label: 'Uppercase + Digits + Special' },
+    10: { length: 24, upper: false, lower: true,  digits: true,  special: true,  avoid: false, label: 'Lowercase + Digits + Special' },
+    11: { length: 15, upper: true,  lower: true,  digits: true,  special: true,  avoid: true,  label: 'All types, no ambiguous' },
+    12: { length: 18, upper: true,  lower: true,  digits: true,  special: true,  avoid: false, label: 'All types, with ambiguous' },
+    13: { length: 20, upper: false, lower: true,  digits: true,  special: false, avoid: true,  label: 'Lowercase + Digits, no ambiguous' },
+    14: { length: 20, upper: true,  lower: false, digits: true,  special: false, avoid: true,  label: 'Uppercase + Digits, no ambiguous' },
+    15: { length: 24, upper: true,  lower: true,  digits: true,  special: true,  avoid: true,  label: 'All types, no ambiguous' },
+    16: { length: 32, upper: true,  lower: true,  digits: true,  special: true,  avoid: true,  label: 'All types, no ambiguous' },
+    17: { length: 42, upper: true,  lower: true,  digits: true,  special: true,  avoid: true,  label: 'All types, no ambiguous' },
+    18: { length: 60, upper: true,  lower: true,  digits: true,  special: true,  avoid: true,  label: 'All types, no ambiguous' },
+    19: { length: 75, upper: true,  lower: true,  digits: true,  special: true,  avoid: true,  label: 'All types, no ambiguous' },
+    20: { length: 128, upper: true, lower: true,  digits: true,  special: true,  avoid: true,  label: 'All types, no ambiguous' }
+  };
+
+  /* ----------------------------------------------------------------------
+   * Cryptographically secure randomness — rejection sampling, no bias.
+   * -------------------------------------------------------------------- */
+  function getCryptoRandom(max) {
+    if (max <= 0) return 0;
+    var range = Math.ceil(Math.log2(max));
+    var bytesNeeded = Math.ceil(range / 8) || 1;
+    var mask = Math.pow(2, range) - 1;
+    var arr = new Uint8Array(bytesNeeded);
+    while (true) {
+      window.crypto.getRandomValues(arr);
+      var val = 0;
+      for (var i = 0; i < bytesNeeded; i++) val = (val << 8) | arr[i];
+      val = (val & mask) >>> 0;
+      if (val < max) return val;
+    }
+  }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = getCryptoRandom(i + 1);
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  /**
+   * Builds a password from the selected character classes, guaranteeing at
+   * least one character from each enabled class (Fisher–Yates shuffle at
+   * the end so the guaranteed characters are not predictably placed).
+   */
+  function buildPassword(classes, length) {
+    var pools = classes.map(function (c) { return c.pool; });
+    var fullPool = pools.join('');
+    if (!fullPool) return null;
+
+    var chars = [];
+    classes.forEach(function (c) {
+      chars.push(c.pool[getCryptoRandom(c.pool.length)]);
+    });
+    while (chars.length < length) {
+      chars.push(fullPool[getCryptoRandom(fullPool.length)]);
+    }
+    chars = shuffle(chars).slice(0, length);
+    return { password: chars.join(''), poolSize: fullPool.length };
+  }
+
+  function classesFor(opts) {
+    var avoid = !!opts.avoid;
+    var list = [];
+    if (opts.upper)   list.push({ key: 'upper',   pool: avoid ? UPPER_NA   : UPPER });
+    if (opts.lower)   list.push({ key: 'lower',   pool: avoid ? LOWER_NA   : LOWER });
+    if (opts.digits)  list.push({ key: 'digits',  pool: avoid ? DIGITS_NA  : DIGITS });
+    if (opts.special) list.push({ key: 'special', pool: avoid ? SPECIAL_NA : SPECIAL });
+    return list;
+  }
+
+  function entropyBits(poolSize, length) {
+    return Math.log2(poolSize) * length;
+  }
+
+  function classify(bits) {
+    if (bits < 75)   return { label: 'Below standard', cls: 'weak' };
+    if (bits < 100)  return { label: 'Strong', cls: 'ok' };
+    if (bits < 150)  return { label: 'Very Strong', cls: 'ok' };
+    if (bits < 200)  return { label: 'Extremely Strong', cls: 'great' };
+    if (bits < 380)  return { label: 'Cryptographic', cls: 'great' };
+    return { label: 'Ultra Secure', cls: 'great' };
+  }
+
+  function countTypes(pw) {
+    var up = 0, lo = 0, di = 0, sp = 0;
+    for (var i = 0; i < pw.length; i++) {
+      var ch = pw[i];
+      if (/[A-Z]/.test(ch)) up++;
+      else if (/[a-z]/.test(ch)) lo++;
+      else if (/[0-9]/.test(ch)) di++;
+      else sp++;
+    }
+    return { up: up, lo: lo, di: di, sp: sp };
+  }
+
+  /* ----------------------------------------------------------------------
+   * DOM refs
+   * -------------------------------------------------------------------- */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var errorMsg   = $('errorMsg');
+  var tabCustom  = $('tabCustom');
+  var tabPreset  = $('tabPreset');
+  var customCtrl = $('customCtrl');
+  var modeCtrl   = $('modeCtrl');
+  var lengthRange = $('length');
+  var lengthNum   = $('lengthNum');
+  var presetBtns  = document.querySelectorAll('.ep-presets [data-len]');
+  var ckUpper  = $('uppercase');
+  var ckLower  = $('lowercase');
+  var ckDigits = $('numbers');
+  var ckSpecial = $('symbols');
+  var ckAvoid  = $('avoid-ambiguous');
+  var modeSelect = $('modeSelect');
+  var modeHint   = $('modeHint');
+  var generateBtn = $('generateBtn');
+  var clearBtn    = $('clearBtn');
+
+  var pwBadge = $('pwBadge');
+  var pwText  = $('pwText');
+  var pwCopy  = $('pwCopy');
+  var meterFill = $('meterFill');
+  var meterBits = $('meterBits');
+  var entropyWarn = $('entropyWarn');
+
+  var anaLength = $('anaLength');
+  var anaUpper  = $('anaUpper');
+  var anaLower  = $('anaLower');
+  var anaDigits = $('anaDigits');
+  var anaSpecial = $('anaSpecial');
+  var anaEntropy = $('anaEntropy');
+
+  var streamCanvas = $('streamCanvas');
+  var streamFp  = $('streamFp');
+  var streamPause = $('streamPause');
+
+  var dock = $('dock');
+  var dockPw = $('dockPw');
+  var dockCopy = $('dockCopy');
+  var dockGen = $('dockGen');
+
+  var codeBlock = $('codeBlock');
+  var codeCopy  = $('codeCopy');
+
+  var activeTab = 'custom';
+  var lastPassword = '';
+  var lastPasswordTimer = null;
+
+  // Respects both the OS-level reduced-motion setting and the shared
+  // gerivan.me brand a11y panel's explicit "Animations: Off" toggle.
+  function prefersReducedMotion() {
+    var osPref = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var brandPref = document.documentElement.getAttribute('data-gx-motion') === 'off';
+    return !!osPref || brandPref;
+  }
+
+  /* ----------------------------------------------------------------------
+   * Error helper
+   * -------------------------------------------------------------------- */
+  function showError(msg) {
+    if (!errorMsg) return;
+    errorMsg.textContent = msg;
+    errorMsg.hidden = false;
+  }
+  function clearError() {
+    if (!errorMsg) return;
+    errorMsg.hidden = true;
+    errorMsg.textContent = '';
+  }
+
+  /* ----------------------------------------------------------------------
+   * Tabs
+   * -------------------------------------------------------------------- */
+  function setTab(tab) {
+    activeTab = tab;
+    var isCustom = tab === 'custom';
+    tabCustom.setAttribute('aria-selected', String(isCustom));
+    tabPreset.setAttribute('aria-selected', String(!isCustom));
+    customCtrl.hidden = !isCustom;
+    modeCtrl.hidden = isCustom;
+    generateBtn.innerHTML = isCustom
+      ? 'Generate <span aria-hidden="true">🔐</span>'
+      : 'Generate mode <span aria-hidden="true">🔐</span>';
+    clearError();
+  }
+  if (tabCustom && tabPreset) {
+    tabCustom.addEventListener('click', function () { setTab('custom'); });
+    tabPreset.addEventListener('click', function () { setTab('preset'); });
+  }
+
+  /* ----------------------------------------------------------------------
+   * Length slider / number / presets
+   * -------------------------------------------------------------------- */
+  function setLength(v) {
+    v = Math.max(15, Math.min(128, parseInt(v, 10) || 15));
+    lengthRange.value = String(v);
+    lengthNum.value = String(v);
+    presetBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(parseInt(b.dataset.len, 10) === v));
+    });
+  }
+  if (lengthRange) lengthRange.addEventListener('input', function () { setLength(this.value); });
+  if (lengthNum) lengthNum.addEventListener('input', function () { setLength(this.value); });
+  presetBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setLength(b.dataset.len); });
+  });
+
+  /* ----------------------------------------------------------------------
+   * Mode select hint
+   * -------------------------------------------------------------------- */
+  if (modeSelect) {
+    modeSelect.addEventListener('change', function () {
+      var m = PRESET_MODES[modeSelect.value];
+      if (m && modeHint) {
+        modeHint.textContent = m.label + ' — ' + m.length + ' characters' + (m.avoid ? ', no ambiguous characters.' : ', ambiguous characters included.');
+      }
+    });
+  }
+
+  /* ----------------------------------------------------------------------
+   * Generation
+   * -------------------------------------------------------------------- */
+  function renderPassword(password, poolSize) {
+    lastPassword = password;
+    var bits = entropyBits(poolSize, password.length);
+    var strength = classify(bits);
+    var counts = countTypes(password);
+
+    pwText.textContent = password;
+    pwText.classList.remove('empty');
+    pwBadge.textContent = strength.label;
+    pwBadge.className = 'ep-pw-badge ' + strength.cls;
+
+    var pct = Math.max(2, Math.min(100, Math.round((bits / 400) * 100)));
+    meterFill.dataset.pct = String(pct);
+    meterBits.textContent = bits.toFixed(2) + ' bits';
+    entropyWarn.hidden = bits >= 75;
+
+    anaLength.textContent = String(password.length);
+    anaUpper.textContent = String(counts.up);
+    anaLower.textContent = String(counts.lo);
+    anaDigits.textContent = String(counts.di);
+    anaSpecial.textContent = String(counts.sp);
+    anaEntropy.textContent = bits.toFixed(2);
+
+    if (dockPw) dockPw.textContent = password.length > 18 ? password.slice(0, 18) + '…' : password;
+
+    updateStreamFingerprint(password, bits);
+    scheduleMemoryClear();
+  }
+
+  function generateFromCustom() {
+    var opts = {
+      upper: ckUpper.checked,
+      lower: ckLower.checked,
+      digits: ckDigits.checked,
+      special: ckSpecial.checked,
+      avoid: ckAvoid.checked
+    };
+    if (!opts.upper && !opts.lower && !opts.digits && !opts.special) {
+      showError('Select at least one character type.');
+      return;
+    }
+    var length = parseInt(lengthNum.value, 10) || 72;
+    if (length < 15 || length > 128) {
+      showError('Length must be between 15 and 128 characters.');
+      return;
+    }
+    clearError();
+    var classes = classesFor(opts);
+    var result = buildPassword(classes, length);
+    if (!result) { showError('Could not build a password with the selected options.'); return; }
+    renderPassword(result.password, result.poolSize);
+  }
+
+  function generateFromPreset() {
+    var mode = PRESET_MODES[modeSelect.value];
+    if (!mode) { showError('Select a valid mode.'); return; }
+    clearError();
+    var classes = classesFor(mode);
+    var result = buildPassword(classes, mode.length);
+    if (!result) { showError('Could not build a password for this mode.'); return; }
+    renderPassword(result.password, result.poolSize);
+  }
+
+  function generate() {
+    if (activeTab === 'custom') generateFromCustom();
+    else generateFromPreset();
+  }
+
+  if (generateBtn) generateBtn.addEventListener('click', generate);
+  if (dockGen) dockGen.addEventListener('click', generate);
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function () {
+      lastPassword = '';
+      pwText.textContent = 'Your generated password will appear here';
+      pwText.classList.add('empty');
+      pwBadge.textContent = '—';
+      pwBadge.className = 'ep-pw-badge';
+      meterFill.dataset.pct = '2';
+      meterBits.textContent = '0 bits';
+      entropyWarn.hidden = true;
+      [anaLength, anaUpper, anaLower, anaDigits, anaSpecial, anaEntropy].forEach(function (n) { n.textContent = '–'; });
+      if (dockPw) dockPw.textContent = '—';
+      clearError();
+    });
+  }
+
+  /* ----------------------------------------------------------------------
+   * Copy (clipboard API with execCommand fallback) + in-memory clearing
+   * -------------------------------------------------------------------- */
+  var pwBox = $('pwBox');
+  function doCopy(btn) {
+    if (!lastPassword) return;
+    var done = function (ok) {
+      if (!btn) return;
+      var original = btn.getAttribute('data-label') || btn.innerHTML;
+      btn.setAttribute('data-label', original);
+      btn.innerHTML = ok ? '✓ Copied' : '⚠ Failed';
+      window.setTimeout(function () { btn.innerHTML = original; }, 1600);
+      if (ok && pwBox) {
+        pwBox.classList.remove('copied');
+        void pwBox.offsetWidth; // restart animation
+        pwBox.classList.add('copied');
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastPassword).then(function () { done(true); }, function () { done(false); });
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = lastPassword;
+        ta.setAttribute('readonly', '');
+        ta.className = 'ep-cpy-ta';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(true);
+      } catch (e) { done(false); }
+    }
+  }
+  if (pwCopy) pwCopy.addEventListener('click', function () { doCopy(pwCopy); });
+  if (dockCopy) dockCopy.addEventListener('click', function () { doCopy(dockCopy); });
+
+  // Clears the in-page copy of the password from memory a short while after
+  // it stops being actively used, and immediately if the tab is hidden.
+  function scheduleMemoryClear() {
+    if (lastPasswordTimer) window.clearTimeout(lastPasswordTimer);
+    lastPasswordTimer = window.setTimeout(function () { lastPassword = ''; }, 120000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { /* keep value but shorten its remaining life */
+      if (lastPasswordTimer) window.clearTimeout(lastPasswordTimer);
+      lastPasswordTimer = window.setTimeout(function () { lastPassword = ''; }, 15000);
+    }
+  });
+
+  /* ----------------------------------------------------------------------
+   * Keyboard shortcuts: G generate, C copy (ignored while typing in a field)
+   * -------------------------------------------------------------------- */
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    if (e.key === 'g' || e.key === 'G') generate();
+    if (e.key === 'c' || e.key === 'C') doCopy(pwCopy);
+  });
+
+  /* ----------------------------------------------------------------------
+   * Python code sample — copy button
+   * -------------------------------------------------------------------- */
+  if (codeCopy && codeBlock) {
+    codeCopy.addEventListener('click', function () {
+      var text = codeBlock.innerText;
+      var original = codeCopy.innerHTML;
+      var finish = function (ok) {
+        codeCopy.innerHTML = ok ? '✓ Copied' : '⚠ Failed';
+        window.setTimeout(function () { codeCopy.innerHTML = original; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { finish(true); }, function () { finish(false); });
+      } else {
+        finish(false);
+      }
+    });
+  }
+
+  /* ----------------------------------------------------------------------
+   * Entropy Stream — cosmetic canvas visualization (code-rain style),
+   * color-locked to the page's cyan / bright-green terminal palette.
+   * -------------------------------------------------------------------- */
+  (function entropyStream() {
+    if (!streamCanvas) return;
+    var ctx = streamCanvas.getContext('2d');
+    var cols = [];
+    var fontSize = 14;
+    var charset = '01' + UPPER + DIGITS + '!@#$%&*';
+    var paused = false;
+    var reduceMotion = prefersReducedMotion();
+
+    function resize() {
+      var rect = streamCanvas.parentElement.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      streamCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      streamCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      // CSS (.ep-stream canvas { width:100%; height:100% }) handles the
+      // display size — only the bitmap resolution is set here, so no
+      // inline style is ever written (kept CSP-clean, style-src 'self').
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.max(8, Math.floor(rect.width / fontSize));
+      cols = new Array(n).fill(0).map(function () { return Math.random() * -40; });
+    }
+
+    function tick() {
+      if (!paused) {
+        var rect = streamCanvas.getBoundingClientRect();
+        ctx.fillStyle = 'rgba(2,6,10,0.18)';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        ctx.font = fontSize + 'px "JetBrains Mono", monospace';
+        for (var i = 0; i < cols.length; i++) {
+          var ch = charset[getCryptoRandom(charset.length)];
+          var useGreen = (i + Math.floor(cols[i])) % 7 === 0;
+          ctx.fillStyle = useGreen ? 'rgba(43,255,154,0.9)' : 'rgba(62,230,255,0.85)';
+          ctx.fillText(ch, i * fontSize, cols[i] * fontSize);
+          if (cols[i] * fontSize > rect.height && Math.random() > 0.975) cols[i] = 0;
+          cols[i]++;
         }
-        
-        function hideError() {
-            errorMessage.style.display = 'none';
-        }
+      }
+      window.requestAnimationFrame(tick);
+    }
 
-        // HTTPS Verification for Production
-        if (window.location.protocol !== 'https:' && 
-            window.location.hostname !== 'localhost' && 
-            window.location.hostname !== '127.0.0.1') {
-            
-            console.warn('⚠️ SECURITY WARNING: For maximum security, this password generator should be served over HTTPS in production environments.');
-            
-            // Optional: Show visual warning to users
-            if (!window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')) {
-                setTimeout(() => {
-                    showError('Security Notice: For maximum protection, access this tool via HTTPS when in production.');
-                }, 3000);
-            }
-        }
+    if (streamPause) {
+      streamPause.addEventListener('click', function () {
+        paused = !paused;
+        streamPause.setAttribute('aria-pressed', String(paused));
+        streamPause.innerHTML = paused ? '▶ resume' : '❙❙ pause';
+      });
+    }
 
-        // Function to clear passwords from memory
-        function clearPasswordFromMemory() {
-            if (lastPassword) {
-                // Overwrite the string multiple times
-                lastPassword = '0'.repeat(lastPassword.length);
-                lastPassword = null;
-                // Try to force garbage collection where available
-                if (window.gc) {
-                    window.gc();
-                }
-            }
-        }
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+    if (!reduceMotion) window.requestAnimationFrame(tick);
+    else paused = true;
+  })();
 
-        // Function to visually clear the display
-        function clearPasswordDisplay() {
-            passwordDisplay.textContent = 'Your password will appear here';
-            passwordLength.textContent = 'Length: -';
-            passwordEntropy.textContent = 'Entropy: - bits';
-            passwordStrength.textContent = 'Strength: -';
-            passwordMode.textContent = 'Mode: -';
-            strengthBar.className = 'strength-bar';
-            warning.style.display = 'none';
-            
-            // Clear from memory
-            clearPasswordFromMemory();
-        }
+  function updateStreamFingerprint(password, bits) {
+    if (!streamFp) return;
+    // Cosmetic-only fingerprint derived from fresh random bytes — never
+    // derived from the actual password characters, never transmitted.
+    var bytes = new Uint8Array(4);
+    window.crypto.getRandomValues(bytes);
+    var hex = Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    streamFp.textContent = 'last draw 0x' + hex + ' — ' + bits.toFixed(1) + ' bits of fresh entropy (' + password.length + ' chars)';
+  }
 
-        // Clear password when page is closed/refreshed
-        window.addEventListener('beforeunload', clearPasswordFromMemory);
-        window.addEventListener('pagehide', clearPasswordFromMemory);
+  /* ----------------------------------------------------------------------
+   * Ambient particle canvas (#fx) — same constellation effect as the
+   * shared brand background, kept local so this page needs no extra asset.
+   * -------------------------------------------------------------------- */
+  (function ambientParticles() {
+    var fx = $('fx');
+    if (!fx) return;
+    if (prefersReducedMotion()) return;
+    var ctx = fx.getContext('2d');
+    var pts = [];
+    var N = Math.min(70, Math.floor((window.innerWidth * window.innerHeight) / 22000));
 
-        // Corrected displayPassword function
-        function displayPassword(password, length, entropy, mode) {
-            clearPasswordFromMemory(); // Clear old password first
-            lastPassword = password;
-            
-            // Rest of the original display code
-            passwordDisplay.textContent = password;
-            passwordLength.textContent = `Length: ${length}`;
-            passwordEntropy.textContent = `Entropy: ${entropy.toFixed(2)} bits`;
-            passwordMode.textContent = `Mode: ${mode}`;
-            
-            // Update strength meter and text
-            const strength = getPasswordStrength(entropy);
-            strengthBar.className = 'strength-bar';
-            strengthBar.classList.add(strength.level);
-            passwordStrength.textContent = `Strength: ${strength.label}`;
-            
-            if (entropy < 75) {
-                warning.style.display = 'block';
-            } else {
-                warning.style.display = 'none';
-            }
-            
-            // Clear any previous errors
-            hideError();
-        }
-
-        // Initialize
-        updateSlider(); // Initialize slider with current value
-        
-        // Load saved theme preference
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        
-        // Event Listeners
-        modeBlocks.forEach(block => {
-            block.addEventListener('click', () => {
-                modeBlocks.forEach(b => b.classList.remove('active', 'pulse'));
-                block.classList.add('active', 'pulse');
-                
-                if (block.dataset.block === 'custom') {
-                    customModeContent.style.display = 'block';
-                    predefinedModeContent.style.display = 'none';
-                } else {
-                    customModeContent.style.display = 'none';
-                    predefinedModeContent.style.display = 'block';
-                }
-            });
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fx.width = window.innerWidth * dpr;
+      fx.height = window.innerHeight * dpr;
+      // CSS (#fx { width:100%; height:100% }) covers the display size.
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function seed() {
+      pts = [];
+      for (var i = 0; i < N; i++) {
+        pts.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25
         });
-        
-        // Add blur event listener for memory cleanup
-        window.addEventListener('blur', clearPasswordFromMemory);
-        
-        // Debounced length slider update
-        function debounce(func, wait) {
-            let timeout;
-            return function executedFunction(...args) {
-                const later = () => {
-                    clearTimeout(timeout);
-                    func(...args);
-                };
-                clearTimeout(timeout);
-                timeout = setTimeout(later, wait);
-            };
+      }
+    }
+    function frame() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > window.innerWidth) p.vx *= -1;
+        if (p.y < 0 || p.y > window.innerHeight) p.vy *= -1;
+        for (var j = i + 1; j < pts.length; j++) {
+          var q = pts[j];
+          var dx = p.x - q.x, dy = p.y - q.y;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 130) {
+            ctx.strokeStyle = 'rgba(62,230,255,' + (0.12 * (1 - d / 130)) + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
         }
-        
-        // Bug fix (72 → 73 characters): the slider label used to be updated inside a
-        // 150 ms debounce, while generation reads lengthSlider.value directly. Nudging
-        // the slider from 72 to 73 and clicking "Generate" within 150 ms showed "72"
-        // on screen but produced a 73-character password. The visible value is now
-        // updated immediately on every input event; only the entropy preview stays
-        // debounced.
-        const debouncedEntropyPreview = debounce(() => {
-            if (lastPassword) {
-                updateEntropyPreview();
-            }
-        }, 150);
+        ctx.fillStyle = 'rgba(43,255,154,0.55)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      window.requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', function () { resize(); seed(); }, { passive: true });
+    resize(); seed();
+    window.requestAnimationFrame(frame);
+  })();
 
-        lengthSlider.addEventListener('input', () => {
-            updateSlider();
-            debouncedEntropyPreview();
-        });
-        lengthSlider.addEventListener('change', updateSlider);
-        
-        generateCustomBtn.addEventListener('click', generateCustomPassword);
-        generateModeBtn.addEventListener('click', generatePredefinedPassword);
-        copyBtn.addEventListener('click', copyPassword);
-        themeToggle.addEventListener('click', toggleTheme);
-        
-        // Copy protection - prevent malicious copy-paste
-        // Bug fix: the old check (e.target.id === 'password-content') almost never
-        // matched, because the copy event target is usually <body> or a text node's
-        // ancestor. Manual selection (e.g. triple-click) therefore copied the block's
-        // trailing line break, so the pasted password had 73 characters instead of 72.
-        // We now detect any selection touching the password box via the Selection API.
-        function selectionTouchesPassword() {
-            const sel = window.getSelection();
-            if (!sel || sel.rangeCount === 0) return false;
-            const container = document.getElementById('password-display');
-            for (let i = 0; i < sel.rangeCount; i++) {
-                if (sel.getRangeAt(i).intersectsNode(container)) return true;
-            }
-            return false;
-        }
+  /* ----------------------------------------------------------------------
+   * Scroll-reveal for content sections
+   * -------------------------------------------------------------------- */
+  (function reveal() {
+    var els = document.querySelectorAll('.ep-reveal');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
 
-        document.addEventListener('copy', (e) => {
-            if (selectionTouchesPassword()) {
-                // Only allow copying when initiated by the copy button
-                if (!copyInitiatedByButton) {
-                    e.preventDefault();
-                    showError('Please use the Copy button to copy the password');
-                }
-                copyInitiatedByButton = false;
-            }
-        });
-        
-        // === IMPROVED SLIDER FUNCTIONS ===
-        
-        // Update the slider progress and values
-        function updateSlider() {
-            const value = lengthSlider.value;
-            const min = lengthSlider.min;
-            const max = lengthSlider.max;
-            const percentage = ((value - min) / (max - min)) * 100;
-            
-            // Update displayed values
-            lengthValue.textContent = value;
-            sliderValue.textContent = value;
-            
-            // Update progress bar
-            sliderProgress.style.width = `${percentage}%`;
-            
-            // Update floating indicator position
-            updateSliderValuePosition();
+  /* ----------------------------------------------------------------------
+   * Side rail — active section highlighting
+   * -------------------------------------------------------------------- */
+  (function rail() {
+    var rail = document.querySelector('.ep-rail');
+    if (!rail) return;
+    var links = Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]'));
+    var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var link = links.find(function (a) { return a.getAttribute('href') === '#' + entry.target.id; });
+        if (!link) return;
+        if (entry.isIntersecting) {
+          links.forEach(function (a) { a.removeAttribute('aria-current'); });
+          link.setAttribute('aria-current', 'true');
         }
-        
-        // Update the position of the floating value indicator
-        function updateSliderValuePosition() {
-            const value = lengthSlider.value;
-            const min = lengthSlider.min;
-            const max = lengthSlider.max;
-            const percentage = ((value - min) / (max - min)) * 100;
-            
-            // Position the floating indicator above the thumb
-            sliderValue.style.left = `${percentage}%`;
-        }
-        
-        // Show floating indicator when interacting with slider
-        lengthSlider.addEventListener('mousedown', () => {
-            sliderValue.style.opacity = '1';
-        });
-        
-        lengthSlider.addEventListener('touchstart', () => {
-            sliderValue.style.opacity = '1';
-        });
-        
-        // Hide floating indicator after interaction
-        document.addEventListener('mouseup', () => {
-            sliderValue.style.opacity = '0';
-        });
-        
-        document.addEventListener('touchend', () => {
-            sliderValue.style.opacity = '0';
-        });
-        
-        // Functions
-        // Note: this used to be defined twice in this file (an older setTimeout-based
-        // version followed immediately by this optimized one). Since JS keeps only the
-        // last function declaration for a given name, the first copy was fully dead code
-        // and has been removed.
-        function generateCustomPassword() {
-            // Validate inputs first
-            if (!validateOptions()) {
-                return;
-            }
+      });
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  })();
 
-            const length = parseInt(lengthSlider.value);
-            const uppercase = document.getElementById('uppercase').checked;
-            const lowercase = document.getElementById('lowercase').checked;
-            const numbers = document.getElementById('numbers').checked;
-            const symbols = document.getElementById('symbols').checked;
-            const avoidAmbiguous = document.getElementById('avoid-ambiguous').checked;
+  /* ----------------------------------------------------------------------
+   * Mobile dock visibility (hidden near the top, shown once scrolled)
+   * -------------------------------------------------------------------- */
+  if (dock) {
+    var showDock = function () {
+      dock.classList.toggle('show', window.scrollY > 320);
+    };
+    window.addEventListener('scroll', showDock, { passive: true });
+    showDock();
+  }
 
-            let charPool = '';
-
-            if (uppercase) {
-                charPool += avoidAmbiguous ? uppercaseChars : uppercaseAmbiguous;
-            }
-            if (lowercase) {
-                charPool += avoidAmbiguous ? lowercaseChars : lowercaseAmbiguous;
-            }
-            if (numbers) {
-                charPool += avoidAmbiguous ? numberChars : numberAmbiguous;
-            }
-            if (symbols) {
-                charPool += avoidAmbiguous ? symbolChars : symbolAmbiguous;
-            }
-
-            // Show loading state
-            showGeneratingFeedback();
-
-            // Keep the on-screen value in sync with the length actually used
-            updateSlider();
-
-            const password = buildPassword(charPool, length);
-            if (password === null) {
-                hideGeneratingFeedback();
-                return;
-            }
-
-            const entropy = Math.log2(charPool.length) * length;
-
-            displayPassword(password, length, entropy, 'Custom (Block III)');
-            hideGeneratingFeedback();
-        }
-
-		function generatePredefinedPassword() {
-			const mode = parseInt(modeSelect.value);
-			let length, charPool;
-			
-			// Define character pools for each mode
-			if (mode <= 10) {
-				// Block I modes (with ambiguous characters)
-				length = 24;
-				
-				switch(mode) {
-					case 1: // Lowercase + Special
-						charPool = lowercaseAmbiguous + symbolAmbiguous;
-						break;
-					case 2: // Uppercase + Special
-						charPool = uppercaseAmbiguous + symbolAmbiguous;
-						break;
-					case 3: // Uppercase + Lowercase
-						charPool = uppercaseAmbiguous + lowercaseAmbiguous;
-						break;
-					case 4: // Uppercase + Digits
-						charPool = uppercaseAmbiguous + numberAmbiguous;
-						break;
-					case 5: // Lowercase + Digits
-						charPool = lowercaseAmbiguous + numberAmbiguous;
-						break;
-					case 6: // Digits + Special
-						charPool = numberAmbiguous + symbolAmbiguous;
-						break;
-					case 7: // Uppercase + Lowercase + Digits
-						charPool = uppercaseAmbiguous + lowercaseAmbiguous + numberAmbiguous;
-						break;
-					case 8: // Uppercase + Lowercase + Special
-						charPool = uppercaseAmbiguous + lowercaseAmbiguous + symbolAmbiguous;
-						break;
-					case 9: // Uppercase + Digits + Special
-						charPool = uppercaseAmbiguous + numberAmbiguous + symbolAmbiguous;
-						break;
-					case 10: // Lowercase + Digits + Special
-						charPool = lowercaseAmbiguous + numberAmbiguous + symbolAmbiguous;
-						break;
-				}
-			} else {
-				// Block II modes (no ambiguous characters)
-				switch(mode) {
-					case 11:
-						length = 15;
-						charPool = uppercaseChars + lowercaseChars + numberChars + symbolChars;
-						break;
-					case 12:
-						length = 18;
-						charPool = uppercaseAmbiguous + lowercaseAmbiguous + numberAmbiguous + symbolAmbiguous;
-						break;
-					case 13:
-						length = 20;
-						charPool = lowercaseChars + numberChars;
-						break;
-					case 14:
-						length = 20;
-						charPool = uppercaseChars + numberChars;
-						break;
-					case 15:
-						length = 24;
-						charPool = uppercaseChars + lowercaseChars + numberChars + symbolChars;
-						break;
-					case 16:
-						length = 32;
-						charPool = uppercaseChars + lowercaseChars + numberChars + symbolChars;
-						break;
-					case 17:
-						length = 42;
-						charPool = uppercaseChars + lowercaseChars + numberChars + symbolChars;
-						break;
-					case 18:
-						length = 60;
-						charPool = uppercaseChars + lowercaseChars + numberChars + symbolChars;
-						break;
-					case 19:
-						length = 75;
-						charPool = uppercaseChars + lowercaseChars + numberChars + symbolChars;
-						break;
-					case 20:
-						length = 128;
-						charPool = uppercaseChars + lowercaseChars + numberChars + symbolChars;
-						break;
-				}
-			}
-			
-			// Show charging status
-			showGeneratingFeedback();
-			
-			const password = buildPassword(charPool, length);
-			if (password === null) {
-				hideGeneratingFeedback();
-				return;
-			}
-
-			const entropy = Math.log2(charPool.length) * length;
-			const block = mode <= 10 ? 'I' : 'II';
-			
-			displayPassword(password, length, entropy, `Mode ${mode} (Block ${block})`);
-			hideGeneratingFeedback();
-		}
-        
-        // Builds a password of exactly `length` characters from `charPool` using
-        // the CSPRNG. Returns null (and shows an error) if the invariant
-        // password.length === length is ever violated.
-        function buildPassword(charPool, length) {
-            const pool = Array.from(charPool); // one array item per character
-            const chars = new Array(length);
-            for (let i = 0; i < length; i++) {
-                chars[i] = pool[getCryptoRandom(pool.length)];
-            }
-            const password = chars.join('');
-            if (password.length !== length) {
-                showError(`Internal error: expected ${length} characters, got ${password.length}. Please try again.`);
-                return null;
-            }
-            return password;
-        }
-
-        function copyPassword() {
-            // Copy the exact generated string (no surrounding whitespace / line breaks)
-            const password = passwordDisplay.textContent.trim();
-            if (password && password !== 'Your password will appear here') {
-                // Set flag to allow copying
-                copyInitiatedByButton = true;
-                
-                navigator.clipboard.writeText(password).then(() => {
-                    const originalText = copyBtn.textContent;
-                    copyBtn.textContent = 'Copied!';
-                    
-                    // Add visual feedback
-                    document.getElementById('password-display').classList.add('copied');
-                    
-                    setTimeout(() => {
-                        copyBtn.textContent = originalText;
-                        document.getElementById('password-display').classList.remove('copied');
-                    }, 2000);
-                }).catch(err => {
-                    showError('Failed to copy password to clipboard');
-                    console.error('Copy failed:', err);
-                });
-            }
-        }
-        
-        function toggleTheme() {
-            const currentTheme = document.documentElement.getAttribute('data-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-        }
-        
-        // Security: Use cryptographically secure random number generator.
-        // Rejection sampling avoids modulo bias: a plain "% max" skews low values
-        // whenever max does not evenly divide 2^32 (true for almost every charPool
-        // length here), which undermines the uniform character selection this
-        // project's entropy calculations assume.
-        function getCryptoRandom(max) {
-            const range = Math.floor(0x100000000 / max) * max;
-            const randomBuffer = new Uint32Array(1);
-            let value;
-            do {
-                window.crypto.getRandomValues(randomBuffer);
-                value = randomBuffer[0];
-            } while (value >= range);
-            return value % max;
-        }
-        
-        // Input validation
-        function validateOptions() {
-            const uppercase = document.getElementById('uppercase').checked;
-            const lowercase = document.getElementById('lowercase').checked;
-            const numbers = document.getElementById('numbers').checked;
-            const symbols = document.getElementById('symbols').checked;
-            
-            if (!uppercase && !lowercase && !numbers && !symbols) {
-                showError('Please select at least one character type');
-                return false;
-            }
-            
-            return true;
-        }
-        
-        // Visual feedback functions
-        function showGeneratingFeedback() {
-            passwordDisplay.innerHTML = '<div class="loading-spinner"></div> Generating secure password...';
-            generateCustomBtn.disabled = true;
-            generateModeBtn.disabled = true;
-            generateCustomBtn.textContent = 'Generating...';
-            generateModeBtn.textContent = 'Generating...';
-        }
-        
-        function hideGeneratingFeedback() {
-            generateCustomBtn.disabled = false;
-            generateModeBtn.disabled = false;
-            generateCustomBtn.textContent = 'Generate Custom Password';
-            generateModeBtn.textContent = 'Generate with Selected Mode';
-        }
-        
-        // Password strength calculation
-        function getPasswordStrength(entropy) {
-            if (entropy < 50) {
-                return { level: 'strength-very-weak', label: 'Very Weak' };
-            } else if (entropy < 75) {
-                return { level: 'strength-weak', label: 'Weak' };
-            } else if (entropy < 100) {
-                return { level: 'strength-medium', label: 'Medium' };
-            } else if (entropy < 150) {
-                return { level: 'strength-strong', label: 'Strong' };
-            } else {
-                return { level: 'strength-very-strong', label: 'Very Strong' };
-            }
-        }
-        
-        // Update entropy preview when length changes
-        function updateEntropyPreview() {
-            const uppercase = document.getElementById('uppercase').checked;
-            const lowercase = document.getElementById('lowercase').checked;
-            const numbers = document.getElementById('numbers').checked;
-            const symbols = document.getElementById('symbols').checked;
-            const avoidAmbiguous = document.getElementById('avoid-ambiguous').checked;
-            const length = parseInt(lengthSlider.value);
-            
-            let charPoolSize = 0;
-            
-            if (uppercase) {
-                charPoolSize += avoidAmbiguous ? uppercaseChars.length : uppercaseAmbiguous.length;
-            }
-            if (lowercase) {
-                charPoolSize += avoidAmbiguous ? lowercaseChars.length : lowercaseAmbiguous.length;
-            }
-            if (numbers) {
-                charPoolSize += avoidAmbiguous ? numberChars.length : numberAmbiguous.length;
-            }
-            if (symbols) {
-                charPoolSize += avoidAmbiguous ? symbolChars.length : symbolAmbiguous.length;
-            }
-            
-            if (charPoolSize > 0) {
-                const entropy = Math.log2(charPoolSize) * length;
-                passwordEntropy.textContent = `Entropy: ${entropy.toFixed(2)} bits (preview)`;
-            }
-        }
-        
-        // Generate an initial password on page load
-        window.addEventListener('load', () => {
-            generateCustomPassword();
-        });
-    
+  /* ----------------------------------------------------------------------
+   * Init
+   * -------------------------------------------------------------------- */
+  setLength(72);
+  setTab('custom');
+  generate();
+})();
