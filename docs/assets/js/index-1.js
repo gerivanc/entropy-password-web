@@ -1,68 +1,113 @@
-        // Binary rain animation
-        document.addEventListener('DOMContentLoaded', function() {
-            const binaryRain = document.getElementById('binaryRain');
-            const digits = ['0', '1'];
-            const digitCount = 100;
-            
-            for (let i = 0; i < digitCount; i++) {
-                const digit = document.createElement('div');
-                digit.className = 'binary-digit';
-                digit.textContent = digits[Math.floor(Math.random() * digits.length)];
-                
-                // Random position
-                const left = Math.random() * 100;
-                digit.style.left = `${left}%`;
-                
-                // Random animation duration and delay
-                const duration = 10 + Math.random() * 20;
-                const delay = Math.random() * 5;
-                digit.style.animationDuration = `${duration}s`;
-                digit.style.animationDelay = `${delay}s`;
-                
-                // Random font size
-                const fontSize = 10 + Math.random() * 10;
-                digit.style.fontSize = `${fontSize}px`;
-                
-                // Random opacity
-                const opacity = 0.1 + Math.random() * 0.3;
-                digit.style.opacity = opacity;
-                
-                binaryRain.appendChild(digit);
-            }
+/* ==========================================================================
+   EntroPy Password Generator · index.html (Overview page) — page behavior.
+   Shares the generic site-wide bits with entropyweb-1.js: ambient particle
+   canvas (#fx), scroll-reveal and side-rail active-section highlighting.
+   This page has no generator state, so none of that logic lives here.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  function prefersReducedMotion() {
+    var osPref = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var brandPref = document.documentElement.getAttribute('data-gx-motion') === 'off';
+    return !!osPref || brandPref;
+  }
+
+  /* ----------------------------------------------------------------------
+   * Ambient particle canvas (#fx) — same constellation effect as the
+   * generator page, kept local so this page needs no extra asset.
+   * -------------------------------------------------------------------- */
+  (function ambientParticles() {
+    var fx = document.getElementById('fx');
+    if (!fx) return;
+    if (prefersReducedMotion()) return;
+    var ctx = fx.getContext('2d');
+    var pts = [];
+    var N = Math.min(70, Math.floor((window.innerWidth * window.innerHeight) / 22000));
+
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fx.width = window.innerWidth * dpr;
+      fx.height = window.innerHeight * dpr;
+      // CSS (#fx { width:100%; height:100% }) covers the display size.
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function seed() {
+      pts = [];
+      for (var i = 0; i < N; i++) {
+        pts.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25
         });
-		
-		// 🔒 Sanitization and Safety Functions
-		// Note: not currently called from this landing page (docs/index.html) — the
-		// live generator logic lives in entropyweb.html. Kept here for reuse/reference.
-			function sanitizeHTML(input) {
-				if (typeof input !== 'string') return '';
-				
-				const div = document.createElement('div');
-				div.textContent = input;
-				return div.innerHTML;
-			}
+      }
+    }
+    function frame() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > window.innerWidth) p.vx *= -1;
+        if (p.y < 0 || p.y > window.innerHeight) p.vy *= -1;
+        for (var j = i + 1; j < pts.length; j++) {
+          var q = pts[j];
+          var dx = p.x - q.x, dy = p.y - q.y;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 130) {
+            ctx.strokeStyle = 'rgba(62,230,255,' + (0.12 * (1 - d / 130)) + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = 'rgba(43,255,154,0.55)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      window.requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', function () { resize(); seed(); }, { passive: true });
+    resize(); seed();
+    window.requestAnimationFrame(frame);
+  })();
 
-			function validatePasswordLength(length) {
-				const minLength = 15;
-				const maxLength = 128;
-				
-				if (length < minLength || length > maxLength) {
-					throw new Error(`Size must be between ${minLength} and ${maxLength} characters`);
-				}
-				return Math.floor(length);
-			}
+  /* ----------------------------------------------------------------------
+   * Scroll-reveal for content sections
+   * -------------------------------------------------------------------- */
+  (function reveal() {
+    var els = document.querySelectorAll('.ep-reveal');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
 
-			function secureRandom(max) {
-				// Rejection sampling avoids modulo bias: a plain "% max" skews low
-				// values whenever max does not evenly divide 2^32, which is exactly
-				// the kind of non-uniformity a cryptographic RNG should not have.
-				const range = Math.floor(0x100000000 / max) * max;
-				const randomBuffer = new Uint32Array(1);
-				let value;
-				do {
-					window.crypto.getRandomValues(randomBuffer);
-					value = randomBuffer[0];
-				} while (value >= range);
-				return value % max;
-			}
-    
+  /* ----------------------------------------------------------------------
+   * Side rail — active section highlighting
+   * -------------------------------------------------------------------- */
+  (function rail() {
+    var rail = document.querySelector('.ep-rail');
+    if (!rail) return;
+    var links = Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]'));
+    var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var link = links.find(function (a) { return a.getAttribute('href') === '#' + entry.target.id; });
+        if (!link) return;
+        if (entry.isIntersecting) {
+          links.forEach(function (a) { a.removeAttribute('aria-current'); });
+          link.setAttribute('aria-current', 'true');
+        }
+      });
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  })();
+
+})();
