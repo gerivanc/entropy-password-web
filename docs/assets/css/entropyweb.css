@@ -229,6 +229,43 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 .ep-fcard h3 { font: 700 .95rem/1.3 var(--f-disp); color: var(--c); letter-spacing: .03em; text-transform: uppercase; margin: 0; }
 .ep-fcard p { color: var(--mute); font-size: .95rem; margin: 0; }
 
+/* ---------- link cards / chip stacks / numbered steps (index.html) ---------- */
+.ep-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.ep-mt { margin-top: clamp(1.6rem, 3.6vw, 2.4rem); }
+.ep-btn-lg { min-height: 56px; padding: .75em 1.7em; font-size: .88rem; }
+.ep-btn-row { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .9rem; }
+.ep-hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1.6rem; }
+
+.ep-prose p { margin: 0 0 .8rem; color: var(--mute); }
+.ep-prose p:last-child { margin-bottom: 0; }
+.ep-lede { color: var(--text); font-size: 1.08rem; margin: 0 0 .8rem; }
+
+.ep-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 1.1rem; }
+.ep-chips li { padding: .25rem .7rem; border: 1px solid var(--line); font: 700 .72rem var(--f-mono); color: var(--c); background: rgba(62, 230, 255, .05); }
+.ep-chips li.ok { border-color: var(--ok); color: var(--ok); background: rgba(43, 255, 154, .08); }
+.ep-chips li.m { border-color: var(--m); color: var(--m); background: rgba(255, 43, 214, .08); }
+
+.ep-lcard { --cut: 16px; padding: 1.3rem 1.2rem 1.2rem; display: grid; align-content: start; gap: .35rem; text-decoration: none; color: var(--text); transition: transform .25s; }
+.ep-lcard:hover { transform: translateY(-4px); color: var(--text); }
+/* #gx-content a {color:var(--c)} has higher specificity (ID) than a bare
+   class, so when these components are <a> tags (hero CTA, button rows,
+   project link cards) their own text colors need the #gx-content-scoped
+   overrides below to actually win. */
+#gx-content a.ep-btn { color: #001a14; }
+#gx-content a.ep-btn-ghost { color: var(--c); }
+#gx-content a.ep-btn-ghost:hover { color: var(--c2); }
+#gx-content a.ep-lcard, #gx-content a.ep-lcard:hover { color: var(--text); }
+.ep-lc-ico { font-size: 1.6rem; filter: drop-shadow(0 0 10px rgba(62, 230, 255, .4)); }
+.ep-lcard b { font: 700 .92rem var(--f-disp); color: var(--c); letter-spacing: .02em; }
+.ep-lcard span { color: var(--mute); font-size: .88rem; }
+.ep-lcard i { font-style: normal; color: var(--dim); font-size: .74rem; font-family: var(--f-mono); margin-top: .2rem; }
+
+.ep-steps { display: grid; gap: 1rem; counter-reset: ep-step; }
+.ep-steps li { position: relative; padding-left: 2.7rem; color: var(--mute); }
+.ep-steps li::before { counter-increment: ep-step; content: counter(ep-step); position: absolute; left: 0; top: -.1rem; width: 1.9rem; height: 1.9rem; display: flex; align-items: center; justify-content: center; font: 900 .9rem var(--f-disp); color: #001a14; background: linear-gradient(135deg, var(--c2), var(--c) 60%); clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px)); }
+.ep-steps li:nth-child(even)::before { background: linear-gradient(135deg, #9dffcf, var(--ok) 60%); }
+.ep-steps b { color: var(--text); display: block; margin-bottom: .15rem; }
+
 /* ---------- modes table ---------- */
 .ep-table-wrap { overflow-x: auto; }
 .ep-table { width: 100%; border-collapse: collapse; margin-top: .4rem; font-size: .88rem; min-width: 560px; }
@@ -263,12 +300,14 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 @media (max-width: 900px) {
   .ep-gen { grid-template-columns: 1fr; }
   .ep-grid2, .ep-grid3 { grid-template-columns: 1fr; }
+  .ep-grid4 { grid-template-columns: repeat(2, 1fr); }
   .ep-hero-stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 560px) {
   .ep-tgls { grid-template-columns: 1fr; }
   .ep-gen-btns { grid-template-columns: 1fr; }
   .ep-ana-grid { grid-template-columns: repeat(2, 1fr); }
+  .ep-grid4 { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ep-hw, .ep-reveal { animation: none !important; transition: none !important; }
