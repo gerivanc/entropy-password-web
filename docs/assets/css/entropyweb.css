@@ -27,7 +27,11 @@
 #gx-content, #gx-content *, #gx-content *::before, #gx-content *::after { box-sizing: border-box; }
 #gx-content { font-family: var(--f-body); color: var(--text); line-height: 1.65; }
 #gx-content ul, #gx-content ol { list-style: none; margin: 0; padding: 0; }
-#gx-content button { font: inherit; color: inherit; }
+/* :where() keeps this reset at (0,0,1) specificity instead of the ID's
+   (1,0,1) — otherwise it silently beats every component's own button
+   color/font rule below (tabs, presets, generate/clear, stream pause,
+   term copy…), which is exactly the washed-out white/thin text bug. */
+:where(#gx-content) button { font: inherit; color: inherit; }
 #gx-content a { color: var(--c); text-underline-offset: .2em; }
 #gx-content a:hover { color: var(--c2); }
 #gx-content [hidden] { display: none !important; }
