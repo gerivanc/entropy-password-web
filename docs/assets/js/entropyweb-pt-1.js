@@ -242,16 +242,48 @@
   /* ----------------------------------------------------------------------
    * Controle deslizante / campo numérico / atalhos de comprimento
    * -------------------------------------------------------------------- */
+  // Controla o preenchimento do slider (--p, lido pelo gradiente da trilha
+  // no CSS) a partir do valor atual — antes nunca era definido, então a
+  // trilha no WebKit sempre mostrava o valor padrão do CSS (20% fixo),
+  // não importa o comprimento real, daí a barra parecer apagada/sem vida.
+  function rangePct(v) {
+    return ((v - 15) / (128 - 15) * 100).toFixed(1) + '%';
+  }
+
   function setLength(v) {
     v = Math.max(15, Math.min(128, parseInt(v, 10) || 15));
     lengthRange.value = String(v);
+    lengthRange.style.setProperty('--p', rangePct(v));
     lengthNum.value = String(v);
     presetBtns.forEach(function (b) {
       b.setAttribute('aria-pressed', String(parseInt(b.dataset.len, 10) === v));
     });
   }
   if (lengthRange) lengthRange.addEventListener('input', function () { setLength(this.value); });
-  if (lengthNum) lengthNum.addEventListener('input', function () { setLength(this.value); });
+  // Digitar no campo numérico não pode ser limitado/sobrescrito a cada
+  // tecla — isso impedia limpar o campo e digitar um novo valor (apagar
+  // "72" fazia o campo voltar instantaneamente para "15", brigando com
+  // cada tecla seguinte). Enquanto o usuário digita, só o preenchimento/
+  // posição do slider e o destaque dos atalhos acompanham um valor válido
+  // ao vivo; o próprio campo só é normalizado (limitado entre 15 e 128)
+  // quando a digitação termina, ao perder o foco ou pressionar Enter.
+  if (lengthNum) {
+    lengthNum.addEventListener('input', function () {
+      var n = parseInt(lengthNum.value, 10);
+      if (isNaN(n)) return;
+      var clamped = Math.max(15, Math.min(128, n));
+      lengthRange.value = String(clamped);
+      lengthRange.style.setProperty('--p', rangePct(clamped));
+      presetBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(parseInt(b.dataset.len, 10) === clamped));
+      });
+    });
+    var commitLengthNum = function () { setLength(lengthNum.value); };
+    lengthNum.addEventListener('blur', commitLengthNum);
+    lengthNum.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { commitLengthNum(); }
+    });
+  }
   presetBtns.forEach(function (b) {
     b.addEventListener('click', function () { setLength(b.dataset.len); });
   });

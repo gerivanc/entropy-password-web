@@ -240,16 +240,48 @@
   /* ----------------------------------------------------------------------
    * Length slider / number / presets
    * -------------------------------------------------------------------- */
+  // Drives the slider's filled portion (--p, read by the CSS track
+  // gradient) from the current value — previously never set, so the
+  // webkit track always showed its CSS fallback (a static 20%) no matter
+  // the real length, which is why the bar looked dead/washed out.
+  function rangePct(v) {
+    return ((v - 15) / (128 - 15) * 100).toFixed(1) + '%';
+  }
+
   function setLength(v) {
     v = Math.max(15, Math.min(128, parseInt(v, 10) || 15));
     lengthRange.value = String(v);
+    lengthRange.style.setProperty('--p', rangePct(v));
     lengthNum.value = String(v);
     presetBtns.forEach(function (b) {
       b.setAttribute('aria-pressed', String(parseInt(b.dataset.len, 10) === v));
     });
   }
   if (lengthRange) lengthRange.addEventListener('input', function () { setLength(this.value); });
-  if (lengthNum) lengthNum.addEventListener('input', function () { setLength(this.value); });
+  // Typing in the number field must not be clamped/overwritten keystroke by
+  // keystroke — doing so made it impossible to clear the field and type a
+  // new value (deleting "72" instantly snapped the field back to "15",
+  // fighting every further keystroke). While typing, only the slider
+  // thumb/fill and preset highlighting follow a live, valid value; the
+  // field itself is only normalized (clamped into 15–128) once typing is
+  // done, on blur or Enter.
+  if (lengthNum) {
+    lengthNum.addEventListener('input', function () {
+      var n = parseInt(lengthNum.value, 10);
+      if (isNaN(n)) return;
+      var clamped = Math.max(15, Math.min(128, n));
+      lengthRange.value = String(clamped);
+      lengthRange.style.setProperty('--p', rangePct(clamped));
+      presetBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(parseInt(b.dataset.len, 10) === clamped));
+      });
+    });
+    var commitLengthNum = function () { setLength(lengthNum.value); };
+    lengthNum.addEventListener('blur', commitLengthNum);
+    lengthNum.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { commitLengthNum(); }
+    });
+  }
   presetBtns.forEach(function (b) {
     b.addEventListener('click', function () { setLength(b.dataset.len); });
   });
