@@ -123,10 +123,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 .ep-seg button[aria-selected="true"] { background: var(--c); color: #001a14; }
 .ep-seg button small { display: block; font: 400 .66rem var(--f-mono); letter-spacing: .02em; text-transform: none; opacity: .8; margin-top: .15rem; }
 
-/* ---------- generator ---------- */
-.ep-gen { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 1.3rem; align-items: start; }
+/* ---------- generator ----------
+   Visual order (desktop and mobile alike, matching dnapass.gerivan.me's
+   generator layout): password box → length/mode selector → generate +
+   copy buttons → the rest of the info (analysis panel). A single column
+   at every width, not just a mobile fallback. */
+.ep-gen { display: grid; grid-template-columns: 1fr; gap: 1.3rem; }
 .ep-gen-ctrl { --cut: 24px; padding: 1.5rem 1.5rem 1.6rem; display: grid; gap: 1.1rem; }
-.ep-gen-out { display: grid; gap: 1.2rem; }
 .ep-lbl { font: 700 .72rem var(--f-disp); letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
 .ep-len-row { display: grid; gap: .65rem; }
 .ep-len-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
@@ -166,6 +169,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 
 .ep-gen-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
 .ep-gen-btns .ep-btn { width: 100%; }
+.ep-keys-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
 .ep-keys { font-size: .82rem; color: var(--dim); }
 .ep-keys kbd { font-family: var(--f-mono); font-size: .85em; border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 .35em; border-radius: 3px; color: var(--c); }
 
@@ -302,7 +306,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
-  .ep-gen { grid-template-columns: 1fr; }
   .ep-grid2, .ep-grid3 { grid-template-columns: 1fr; }
   .ep-grid4 { grid-template-columns: repeat(2, 1fr); }
   .ep-hero-stats { grid-template-columns: repeat(2, 1fr); }
@@ -427,5 +430,3 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 .ep-fieldset-reset { border: 0; margin-top: 1rem; padding: 0; }
 .ep-p { color: var(--mute); margin-bottom: 1rem; }
 .ep-p-top { margin-top: 1rem; margin-bottom: 0; }
-
-}
