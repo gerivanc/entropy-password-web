@@ -310,6 +310,18 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
   .ep-grid2, .ep-grid3 { grid-template-columns: 1fr; }
   .ep-grid4 { grid-template-columns: repeat(2, 1fr); }
   .ep-hero-stats { grid-template-columns: repeat(2, 1fr); }
+  /* Compact generator-page hero so the generator starts on the first
+     screen on phones/tablets — mirrors DNAPass's own .hero.sub
+     treatment on its generator page (dnapass.css, same breakpoint
+     family). entropyweb.html/-pt.html no longer carry a hero-role
+     description or a hero-stats grid at all (see their markup), so
+     this only needs to shrink the words/title/crumbs that remain. */
+  .ep-hero.sub { padding: 1.4rem 0 .6rem; }
+  .ep-hero.sub .ep-hero-words { display: none; }
+  .ep-hero.sub .ep-crumbs { margin-bottom: .4rem; font-size: .74rem; }
+  .ep-hero.sub .ep-hero-name { font-size: clamp(2rem, 12vw, 3.2rem); }
+  .ep-hero.sub .ep-hero-sub { font-size: .9rem; margin-top: .45rem; }
+  #generator.ep-sec { padding-top: .8rem; }
 }
 @media (max-width: 560px) {
   .ep-tgls { grid-template-columns: 1fr; }
