@@ -163,6 +163,7 @@
   var modeSelect = $('modeSelect');
   var modeHint   = $('modeHint');
   var generateBtn = $('generateBtn');
+  var genCopyBtn  = $('genCopyBtn');
   var clearBtn    = $('clearBtn');
 
   var pwBadge = $('pwBadge');
@@ -392,6 +393,7 @@
     }
   }
   if (pwCopy) pwCopy.addEventListener('click', function () { doCopy(pwCopy); });
+  if (genCopyBtn) genCopyBtn.addEventListener('click', function () { doCopy(genCopyBtn); });
   if (dockCopy) dockCopy.addEventListener('click', function () { doCopy(dockCopy); });
 
   // Limpa a cópia da senha na página da memória um curto período após ela
