@@ -17,7 +17,7 @@
 // bytes under an unchanged URL can never outlive a deploy. See the fetch
 // handler below for the complementary fix (stale-while-revalidate instead
 // of pure cache-first), which protects future edits that forget to do this.
-const CACHE_VERSION = 'entropy-brand-4';
+const CACHE_VERSION = 'entropy-brand-5';
 const ASSETS = [
     "/",
     "/entropyweb-pt.html",
@@ -25,7 +25,7 @@ const ASSETS = [
     "/index-pt.html",
     "/index.html",
     "/assets/brand/brand-prefs.js?v=2",
-    "/assets/brand/brand.css?v=2",
+    "/assets/brand/brand.css?v=3",
     "/assets/brand/brand.js?v=2",
     "/assets/brand/fonts/OFL-AtkinsonHyperlegible.txt",
     "/assets/brand/fonts/OFL-JetBrainsMono.txt",
