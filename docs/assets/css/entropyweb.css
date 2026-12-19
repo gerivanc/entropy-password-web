@@ -125,10 +125,11 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 .ep-seg button small { display: block; font: 400 .66rem var(--f-mono); letter-spacing: .02em; text-transform: none; opacity: .8; margin-top: .15rem; }
 
 /* ---------- generator ----------
-   Visual order (desktop and mobile alike, matching dnapass.gerivan.me's
-   generator layout): password box → length/mode selector → generate +
-   copy buttons → the rest of the info (analysis panel). A single column
-   at every width, not just a mobile fallback. */
+   Same layout as dnapass.gerivan.me/dnapass.html (see "Generator layout —
+   DNAPass parity" at the end of this file): desktop = settings card on the
+   left (mode, length, character types, Generate | Copy) and password +
+   analysis on the right; mobile = password → mode/length → Generate | Copy
+   → character types → analysis. */
 .ep-gen { display: grid; grid-template-columns: 1fr; gap: 1.3rem; }
 .ep-gen-ctrl { --cut: 24px; padding: 1.5rem 1.5rem 1.6rem; display: grid; gap: 1.1rem; }
 .ep-lbl { font: 700 .72rem var(--f-disp); letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
@@ -440,6 +441,78 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 .ep-cpy-ta { position: fixed; opacity: 0; pointer-events: none; left: -9999px; top: 0; }
 
 /* ---------- small inline-style replacements (CSP: style-src 'self', no attribute styles) ---------- */
-.ep-fieldset-reset { border: 0; margin-top: 1rem; padding: 0; }
+.ep-fieldset-reset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .ep-p { color: var(--mute); margin-bottom: 1rem; }
 .ep-p-top { margin-top: 1rem; margin-bottom: 0; }
+
+/* ==========================================================================
+   Generator layout — DNAPass parity (dnapass.gerivan.me/dnapass.html)
+   Same boxes, same positions, same proportions as the DNAPass generator;
+   EntroPy keeps its own colours (cyan + neon green) and fonts.
+   ========================================================================== */
+/* desktop: two columns — settings card | password + analysis */
+.ep-gen { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.4rem; align-items: start; }
+.ep-gen-ctrl { --cut: 26px; padding: 1.6rem 1.6rem 1.7rem; gap: 1.2rem; }
+.ep-gen-out { display: grid; gap: 1.4rem; min-width: 0; }
+.ep-cfg { display: grid; gap: 1.1rem; min-width: 0; }
+.ep-cfg .ep-seg { margin-bottom: 0; }
+.ep-gen-btns { gap: .8rem; }
+.ep-gen-btns .ep-btn-lg { min-height: 56px; }
+.ep-pw { --cut: 26px; padding: 1.3rem 1.4rem 1.3rem; }
+.ep-pw-box { gap: .8rem; min-height: 5.2rem; padding: 1rem 1.1rem; }
+.ep-pw-text { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.55; }
+/* copy button inside the password box: icon-only square, as on DNAPass */
+.ep-pw-copy { width: 46px; height: 46px; min-height: 0; padding: 0; justify-content: center; font: 400 1.1rem var(--f-mono); letter-spacing: 0; text-transform: none; }
+.ep-ana { --cut: 24px; padding: 1.3rem 1.4rem 1.3rem; }
+.ep-gen-out .ep-warn { margin-top: .8rem; }
+
+/* single column (tablets + phones): password → mode/length → Generate | Copy
+   → character types → shortcuts/clear → analysis, so the result, the length
+   and the main action share the first screen. */
+@media (max-width: 1080px) {
+  .ep-gen { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
+  .ep-gen-ctrl, .ep-gen-out { display: contents; }
+  .ep-gen-ctrl::before, .ep-gen-ctrl::after { content: none; }
+  .ep-gen .ep-pw { order: 1; }
+  .ep-gen .ep-cfg { order: 2; }
+  .ep-gen .ep-gen-btns { order: 3; }
+  .ep-gen .ep-tgls { order: 4; }
+  .ep-gen .ep-keys-row { order: 5; }
+  .ep-gen .ep-ana { order: 6; }
+  /* panels that sit inside the desktop card get their own chamfered frame */
+  .frame-m { position: relative; isolation: isolate; --cut: 20px; padding: 1.1rem 1.2rem 1.2rem; }
+  .frame-m::before, .frame-m::after { content: ""; position: absolute; z-index: -1; pointer-events: none; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+  .frame-m::before { inset: 0; background: linear-gradient(135deg, var(--c) 0, var(--line) 20%, var(--line-soft) 50%, var(--line) 82%, var(--v) 100%); }
+  .frame-m::after { inset: 1.5px; background: var(--panel); clip-path: polygon(0 0, calc(100% - var(--cut) + .6px) 0, 100% calc(var(--cut) - .6px), 100% 100%, calc(var(--cut) - .6px) 100%, 0 calc(100% - var(--cut) + .6px)); }
+  [data-contrast="high"] .frame-m::before { background: var(--c); }
+  .ep-gen-btns { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .ep-tgls { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .ep-keys-row { padding: 0 .2rem; margin-top: -.2rem; }
+}
+@media (hover: none) and (max-width: 1080px) { .ep-keys { display: none; } .ep-keys-row { justify-content: flex-end; } }
+@media (max-width: 820px) {
+  .ep-pw { --cut: 20px; padding: 1rem 1.05rem 1.05rem; }
+  .ep-pw-top { margin-bottom: .6rem; flex-wrap: nowrap; }
+  .ep-pw-box { min-height: 4.4rem; padding: .8rem .85rem; gap: .6rem; }
+  .ep-pw-text { font-size: 1.04rem; line-height: 1.5; }
+  .ep-meter { margin-top: .75rem; }
+  .ep-cfg { gap: .9rem; }
+  .ep-len-row { gap: .55rem; }
+  .ep-len-num { height: 42px; width: 4.8rem; font-size: 1.1rem; }
+  .ep-len-marks { display: none; }
+  .ep-presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; }
+  .ep-presets button { padding: .2rem 0; min-height: 40px; }
+  .ep-gen-btns .ep-btn { min-height: 54px; font-size: .78rem; padding: .5em .6em; letter-spacing: .05em; }
+  .ep-tgl { min-height: 56px; padding: .5rem .65rem; gap: .5rem; }
+  .ep-tgl-t b { font-size: .66rem; letter-spacing: .05em; }
+  .ep-tgl-t small { font-size: .72rem; }
+  .ep-tgl-s { width: 38px; height: 20px; }
+  .ep-tgl-s::after { width: 11px; height: 11px; }
+  .ep-tgl input:checked ~ .ep-tgl-s::after { transform: translateX(18px); }
+  .ep-ana { --cut: 20px; padding: 1rem 1.05rem 1.1rem; }
+  .ep-ana-grid div { padding: .6rem .65rem; }
+  .ep-ana-grid dd { font-size: 1.15rem; }
+  .ep-ana-grid dt { font-size: .58rem; letter-spacing: .06em; }
+}
+@media (max-width: 560px) { .ep-ana-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 350px) { .ep-tgls { grid-template-columns: 1fr; } .ep-tgl.full { grid-column: auto; } }
