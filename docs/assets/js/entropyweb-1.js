@@ -151,6 +151,7 @@
   var tabPreset  = $('tabPreset');
   var customCtrl = $('customCtrl');
   var modeCtrl   = $('modeCtrl');
+  var customTgls = $('customTgls');
   var lengthRange = $('length');
   var lengthNum   = $('lengthNum');
   var presetBtns  = document.querySelectorAll('.ep-presets [data-len]');
@@ -226,6 +227,7 @@
     tabCustom.setAttribute('aria-selected', String(isCustom));
     tabPreset.setAttribute('aria-selected', String(!isCustom));
     customCtrl.hidden = !isCustom;
+    if (customTgls) customTgls.hidden = !isCustom;
     modeCtrl.hidden = isCustom;
     generateBtn.innerHTML = isCustom
       ? 'Generate <span aria-hidden="true">🔐</span>'
@@ -398,7 +400,10 @@
       if (!btn) return;
       var original = btn.getAttribute('data-label') || btn.innerHTML;
       btn.setAttribute('data-label', original);
-      btn.innerHTML = ok ? '✓ Copied' : '⚠ Failed';
+      btn.innerHTML = btn === pwCopy
+        // icon-only copy button inside the password box (DNAPass layout)
+        ? (ok ? '<span aria-hidden="true">✓</span><span class="sr">Copied</span>' : '<span aria-hidden="true">⚠</span><span class="sr">Failed</span>')
+        : (ok ? '✓ Copied' : '⚠ Failed');
       window.setTimeout(function () { btn.innerHTML = original; }, 1600);
       if (ok && pwBox) {
         pwBox.classList.remove('copied');

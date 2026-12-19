@@ -28,7 +28,7 @@
 <link rel="preload" href="/assets/brand/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/brand/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/brand/brand.css?v=3">
-<link rel="stylesheet" href="/assets/css/entropyweb.css?v=6">
+<link rel="stylesheet" href="/assets/css/entropyweb.css?v=7">
 <script src="/assets/brand/brand-prefs.js?v=2"></script>
 <script src="/assets/brand/brand.js?v=2" defer></script>
 <script src="/assets/brand/pwa.js?v=2" defer></script>
@@ -93,84 +93,84 @@
   <div id="errorMsg" class="ep-err" role="alert" hidden></div>
 
   <div class="ep-gen">
-    <div class="ep-pw frame">
-      <div class="ep-pw-top"><span class="ep-lbl">Generated password</span><span class="ep-pw-badge" id="pwBadge">—</span></div>
-      <div class="ep-pw-box" id="pwBox"><span class="ep-pw-text empty" id="pwText" aria-live="polite" aria-atomic="true">Your generated password will appear here</span><button type="button" class="ep-pw-copy" id="pwCopy" title="Copy password"><span aria-hidden="true">⧉</span> Copy</button></div>
-      <div class="ep-meter"><div class="ep-meter-bar"><i id="meterFill" data-pct="2"></i></div><div class="ep-meter-lbl"><span id="meterBits">0 bits</span><span>833 max</span></div></div>
-      <div class="ep-warn" id="entropyWarn" hidden><span aria-hidden="true">⚠️</span><span>Entropy is below the recommended 75-bit (Proton©) standard. Increase the length or enable more character types.</span></div>
-    </div>
-
     <div class="ep-gen-ctrl frame">
-      <div class="ep-seg" role="tablist" aria-label="Generation mode">
-        <button type="button" role="tab" id="tabCustom" data-tab="custom" aria-selected="true">Custom<small>Block III</small></button>
-        <button type="button" role="tab" id="tabPreset" data-tab="preset" aria-selected="false">Preset mode<small>Blocks I &amp; II</small></button>
-      </div>
-
-      <div id="customCtrl">
-        <div class="ep-len-row">
-          <div class="ep-len-head"><label class="ep-lbl" for="length">Password length <span class="sr">(15 to 128)</span></label><input type="number" id="lengthNum" class="ep-len-num" min="15" max="128" value="72" inputmode="numeric"></div>
-          <input type="range" id="length" class="ep-range" min="15" max="128" value="72" aria-label="Password length slider">
-          <div class="ep-len-marks" aria-hidden="true"><span>15</span><span>32</span><span>72</span><span>128</span></div>
-          <div class="ep-presets" role="group" aria-label="Quick lengths"><button type="button" data-len="15">15</button><button type="button" data-len="20">20</button><button type="button" data-len="24">24</button><button type="button" data-len="32">32</button><button type="button" data-len="72" aria-pressed="true">72</button><button type="button" data-len="128">128</button></div>
+      <div class="ep-cfg frame-m">
+        <div class="ep-seg" role="tablist" aria-label="Generation mode">
+          <button type="button" role="tab" id="tabCustom" data-tab="custom" aria-selected="true">Custom<small>Block III</small></button>
+          <button type="button" role="tab" id="tabPreset" data-tab="preset" aria-selected="false">Preset mode<small>Blocks I &amp; II</small></button>
         </div>
-        <fieldset class="ep-tgls ep-fieldset-reset">
-          <legend class="ep-lbl sr">Character types</legend>
-          <label class="ep-tgl"><input type="checkbox" id="uppercase" checked><span class="ep-tgl-t"><b>Uppercase</b><small>A–Z</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
-          <label class="ep-tgl"><input type="checkbox" id="lowercase" checked><span class="ep-tgl-t"><b>Lowercase</b><small>a–z</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
-          <label class="ep-tgl"><input type="checkbox" id="numbers" checked><span class="ep-tgl-t"><b>Digits</b><small>0–9</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
-          <label class="ep-tgl"><input type="checkbox" id="symbols" checked><span class="ep-tgl-t"><b>Special</b><small>!@#$%…</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
-          <label class="ep-tgl full"><input type="checkbox" id="avoid-ambiguous" checked><span class="ep-tgl-t"><b>Avoid ambiguous</b><small>I, L, O, i, l, o, 0, 1, |, `</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
-        </fieldset>
-      </div>
-
-      <div id="modeCtrl" hidden>
-        <div class="ep-mode-row">
-          <label class="ep-lbl" for="modeSelect">Predefined mode</label>
-          <select id="modeSelect" class="ep-select">
-            <optgroup label="Block I — 24 chars, with ambiguous">
-              <option value="1">Mode 1 — Lowercase + Special</option>
-              <option value="2">Mode 2 — Uppercase + Special</option>
-              <option value="3">Mode 3 — Uppercase + Lowercase</option>
-              <option value="4">Mode 4 — Uppercase + Digits</option>
-              <option value="5">Mode 5 — Lowercase + Digits</option>
-              <option value="6">Mode 6 — Digits + Special</option>
-              <option value="7">Mode 7 — Uppercase + Lowercase + Digits</option>
-              <option value="8">Mode 8 — Uppercase + Lowercase + Special</option>
-              <option value="9">Mode 9 — Uppercase + Digits + Special</option>
-              <option value="10">Mode 10 — Lowercase + Digits + Special</option>
-            </optgroup>
-            <optgroup label="Block II — mixed configurations">
-              <option value="11">Mode 11 — All types, no ambiguous (15 chars)</option>
-              <option value="12">Mode 12 — All types, with ambiguous (18 chars)</option>
-              <option value="13">Mode 13 — Lowercase + Digits, no ambiguous (20 chars)</option>
-              <option value="14">Mode 14 — Uppercase + Digits, no ambiguous (20 chars)</option>
-              <option value="15" selected>Mode 15 — All types, no ambiguous (24 chars)</option>
-              <option value="16">Mode 16 — All types, no ambiguous (32 chars)</option>
-              <option value="17">Mode 17 — All types, no ambiguous (42 chars)</option>
-              <option value="18">Mode 18 — All types, no ambiguous (60 chars)</option>
-              <option value="19">Mode 19 — All types, no ambiguous (75 chars)</option>
-              <option value="20">Mode 20 — All types, no ambiguous (128 chars)</option>
-            </optgroup>
-          </select>
-          <p class="ep-mode-hint" id="modeHint">Fixed length and character set — see the mode table below.</p>
+        <div id="customCtrl">
+          <div class="ep-len-row">
+            <div class="ep-len-head"><label class="ep-lbl" for="length">Password length <span class="sr">(15 to 128)</span></label><input type="number" id="lengthNum" class="ep-len-num" min="15" max="128" value="72" inputmode="numeric"></div>
+            <input type="range" id="length" class="ep-range" min="15" max="128" value="72" aria-label="Password length slider">
+            <div class="ep-len-marks" aria-hidden="true"><span>15</span><span>32</span><span>72</span><span>128</span></div>
+            <div class="ep-presets" role="group" aria-label="Quick lengths"><button type="button" data-len="15">15</button><button type="button" data-len="20">20</button><button type="button" data-len="24">24</button><button type="button" data-len="32">32</button><button type="button" data-len="72" aria-pressed="true">72</button><button type="button" data-len="128">128</button></div>
+          </div>
+        </div>
+        <div id="modeCtrl" hidden>
+          <div class="ep-mode-row">
+            <label class="ep-lbl" for="modeSelect">Predefined mode</label>
+            <select id="modeSelect" class="ep-select">
+              <optgroup label="Block I — 24 chars, with ambiguous">
+                <option value="1">Mode 1 — Lowercase + Special</option>
+                <option value="2">Mode 2 — Uppercase + Special</option>
+                <option value="3">Mode 3 — Uppercase + Lowercase</option>
+                <option value="4">Mode 4 — Uppercase + Digits</option>
+                <option value="5">Mode 5 — Lowercase + Digits</option>
+                <option value="6">Mode 6 — Digits + Special</option>
+                <option value="7">Mode 7 — Uppercase + Lowercase + Digits</option>
+                <option value="8">Mode 8 — Uppercase + Lowercase + Special</option>
+                <option value="9">Mode 9 — Uppercase + Digits + Special</option>
+                <option value="10">Mode 10 — Lowercase + Digits + Special</option>
+              </optgroup>
+              <optgroup label="Block II — mixed configurations">
+                <option value="11">Mode 11 — All types, no ambiguous (15 chars)</option>
+                <option value="12">Mode 12 — All types, with ambiguous (18 chars)</option>
+                <option value="13">Mode 13 — Lowercase + Digits, no ambiguous (20 chars)</option>
+                <option value="14">Mode 14 — Uppercase + Digits, no ambiguous (20 chars)</option>
+                <option value="15" selected>Mode 15 — All types, no ambiguous (24 chars)</option>
+                <option value="16">Mode 16 — All types, no ambiguous (32 chars)</option>
+                <option value="17">Mode 17 — All types, no ambiguous (42 chars)</option>
+                <option value="18">Mode 18 — All types, no ambiguous (60 chars)</option>
+                <option value="19">Mode 19 — All types, no ambiguous (75 chars)</option>
+                <option value="20">Mode 20 — All types, no ambiguous (128 chars)</option>
+              </optgroup>
+            </select>
+            <p class="ep-mode-hint" id="modeHint">Fixed length and character set — see the mode table below.</p>
+          </div>
         </div>
       </div>
-
-      <div class="ep-gen-btns"><button type="button" class="ep-btn ep-btn.ok ok" id="generateBtn">Generate <span aria-hidden="true">🔐</span></button><button type="button" class="ep-btn ep-btn-ghost" id="genCopyBtn"><span id="genCopyLabel">Copy password</span> <span aria-hidden="true">⧉</span></button></div>
+      <fieldset class="ep-tgls ep-fieldset-reset frame-m" id="customTgls">
+        <legend class="ep-lbl sr">Character types</legend>
+        <label class="ep-tgl"><input type="checkbox" id="uppercase" checked><span class="ep-tgl-t"><b>Uppercase</b><small>A–Z</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
+        <label class="ep-tgl"><input type="checkbox" id="lowercase" checked><span class="ep-tgl-t"><b>Lowercase</b><small>a–z</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
+        <label class="ep-tgl"><input type="checkbox" id="numbers" checked><span class="ep-tgl-t"><b>Digits</b><small>0–9</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
+        <label class="ep-tgl"><input type="checkbox" id="symbols" checked><span class="ep-tgl-t"><b>Special</b><small>!@#$%…</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
+        <label class="ep-tgl full"><input type="checkbox" id="avoid-ambiguous" checked><span class="ep-tgl-t"><b>Avoid ambiguous</b><small>I, L, O, i, l, o, 0, 1, |, `</small></span><span class="ep-tgl-s" aria-hidden="true"></span></label>
+      </fieldset>
+      <div class="ep-gen-btns"><button type="button" class="ep-btn ep-btn-lg ok" id="generateBtn">Generate <span aria-hidden="true">🔐</span></button><button type="button" class="ep-btn ep-btn-lg ep-btn-ghost" id="genCopyBtn"><span id="genCopyLabel">Copy password</span> <span aria-hidden="true">⧉</span></button></div>
       <p class="ep-keys-row"><span class="ep-keys">Shortcuts: <kbd>G</kbd> generate · <kbd>C</kbd> copy</span><button type="button" class="ep-btn ep-btn-ghost ep-btn-sm" id="clearBtn">Clear</button></p>
     </div>
 
-    <div class="ep-ana frame" id="anaPanel">
-      <h3 class="ep-lbl">Password analysis</h3>
-      <dl class="ep-ana-grid">
-        <div><dt>Length</dt><dd id="anaLength">–</dd></div>
-        <div class="u"><dt>Uppercase</dt><dd id="anaUpper">–</dd></div>
-        <div><dt>Lowercase</dt><dd id="anaLower">–</dd></div>
-        <div class="d"><dt>Digits</dt><dd id="anaDigits">–</dd></div>
-        <div class="s"><dt>Special</dt><dd id="anaSpecial">–</dd></div>
-        <div class="e"><dt>Entropy (bits)</dt><dd id="anaEntropy">–</dd></div>
-      </dl>
-      <p class="ep-ana-note">Charset-based Shannon estimate — log₂(charset size) × length.</p>
+    <div class="ep-gen-out">
+      <div class="ep-pw frame">
+        <div class="ep-pw-top"><span class="ep-lbl">Generated password</span><span class="ep-pw-badge" id="pwBadge">—</span></div>
+        <div class="ep-pw-box" id="pwBox"><span class="ep-pw-text empty" id="pwText" aria-live="polite" aria-atomic="true">Your generated password will appear here</span><button type="button" class="ep-pw-copy" id="pwCopy" title="Copy password"><span aria-hidden="true">⧉</span><span class="sr">Copy password</span></button></div>
+        <div class="ep-meter"><div class="ep-meter-bar"><i id="meterFill" data-pct="2"></i></div><div class="ep-meter-lbl"><span id="meterBits">0 bits</span><span>833 max</span></div></div>
+        <div class="ep-warn" id="entropyWarn" hidden><span aria-hidden="true">⚠️</span><span>Entropy is below the recommended 75-bit (Proton©) standard. Increase the length or enable more character types.</span></div>
+      </div>
+      <div class="ep-ana frame" id="anaPanel">
+        <h3 class="ep-lbl">Password analysis</h3>
+        <dl class="ep-ana-grid">
+          <div><dt>Length</dt><dd id="anaLength">–</dd></div>
+          <div class="u"><dt>Uppercase</dt><dd id="anaUpper">–</dd></div>
+          <div><dt>Lowercase</dt><dd id="anaLower">–</dd></div>
+          <div class="d"><dt>Digits</dt><dd id="anaDigits">–</dd></div>
+          <div class="s"><dt>Special</dt><dd id="anaSpecial">–</dd></div>
+          <div class="e"><dt>Entropy (bits)</dt><dd id="anaEntropy">–</dd></div>
+        </dl>
+        <p class="ep-ana-note">Charset-based Shannon estimate — log₂(charset size) × length.</p>
+      </div>
     </div>
   </div>
 
@@ -302,7 +302,7 @@ password, entropy = generate_custom_password(length=<span class="t-p">72</span>)
   <button type="button" class="ep-btn ok" id="dockGen">Generate 🔐</button>
 </div>
 
-<script src="/assets/js/entropyweb-1.js?v=5"></script>
+<script src="/assets/js/entropyweb-1.js?v=6"></script>
 <footer class="gx-foot gx-k">
   <div class="gx-wrap">
     <p class="gx-foot-quote">“To ensure the security of your accounts, it is necessary to start with a strong password. Have you updated your passwords today?”</p>
